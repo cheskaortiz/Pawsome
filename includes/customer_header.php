@@ -24,6 +24,7 @@ $customerDetailBreadcrumbs = [
     'booking-customer-info.php' => ['parent' => 'appointments', 'label' => $pageTitle],
     'booking-schedule.php' => ['parent' => 'appointments', 'label' => $pageTitle],
     'booking-review.php' => ['parent' => 'appointments', 'label' => $pageTitle],
+    'appointment-details.php' => ['parent' => 'appointments', 'label' => $pageTitle],
 ];
 $customerBreadcrumbItems = [
     [

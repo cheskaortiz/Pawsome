@@ -100,7 +100,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 try {
     $statement = $conn->prepare(
-        "SELECT a.appointment_id, a.appointment_date, a.appointment_time, a.status,
+        "SELECT a.appointment_id, a.appointment_date, a.appointment_time,
+            a.pickup_date, a.pickup_time, a.status,
             p.pet_name,
             CASE
                 WHEN s.category IN ('Basic Groom', 'Premium Groom')
@@ -172,11 +173,12 @@ require __DIR__ . '/../includes/customer_header.php';
                 <tr>
                     <th scope="col">Reference</th>
                     <th scope="col">Date and time</th>
+                    <th scope="col">Pickup Schedule</th>
                     <th scope="col">Pet</th>
                     <th scope="col">Service</th>
                     <th scope="col">Total price</th>
                     <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
+                    <th class="customer-appointment-actions-heading" scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -197,12 +199,24 @@ require __DIR__ . '/../includes/customer_header.php';
                     $priceDisplay = appointment_price_display($appointment);
                     $priceSource = $priceDisplay['is_snapshot'] ? 'Saved at booking' : 'Current service price';
                     $canBookAgain = in_array($status, ['Completed', 'Cancelled', 'Rejected'], true);
+                    $canCancel = (int) $appointment['can_cancel'] === 1;
+                    $reviewUrl = !empty($appointment['review_id'])
+                        ? 'reviews.php?edit=' . (int) $appointment['review_id']
+                        : 'reviews.php?appointment_id=' . (int) $appointment['appointment_id'];
                     ?>
                     <tr id="appointment-<?= (int) $appointment['appointment_id'] ?>">
                         <td>#<?= (int) $appointment['appointment_id'] ?></td>
                         <td>
                             <?= auth_escape(date('M j, Y', strtotime((string) $appointment['appointment_date']))) ?><br>
                             <span class="customer-muted"><?= auth_escape(date('g:i A', strtotime((string) $appointment['appointment_time']))) ?></span>
+                        </td>
+                        <td class="customer-appointment-pickup-cell">
+                            <?php if (!empty($appointment['pickup_date']) && !empty($appointment['pickup_time'])): ?>
+                                <?= auth_escape(date('M j, Y', strtotime((string) $appointment['pickup_date']))) ?><br>
+                                <span class="customer-muted"><?= auth_escape(date('g:i A', strtotime((string) $appointment['pickup_time']))) ?></span>
+                            <?php else: ?>
+                                <span class="customer-muted">To be announced</span>
+                            <?php endif; ?>
                         </td>
                         <td><?= auth_escape((string) $appointment['pet_name']) ?></td>
                         <td><?= auth_escape((string) $appointment['service_display_name']) ?></td>
@@ -211,25 +225,10 @@ require __DIR__ . '/../includes/customer_header.php';
                             <span class="customer-muted customer-appointment-price-source"><?= auth_escape($priceSource) ?></span>
                         </td>
                         <td><span class="customer-status customer-status--<?= auth_escape($statusClass) ?>"><?= auth_escape($statusLabel) ?></span></td>
-                        <td>
+                        <td class="customer-appointment-actions-cell">
                             <div class="customer-appointment-actions">
-                                <?php if ((int) $appointment['can_cancel'] === 1): ?>
-                                    <form method="post" action="appointments.php" onsubmit="return confirm('Cancel this appointment?');">
-                                        <input type="hidden" name="csrf_token" value="<?= auth_escape(auth_csrf_token()) ?>">
-                                        <input type="hidden" name="appointment_id" value="<?= (int) $appointment['appointment_id'] ?>">
-                                        <button class="appointment-cancel-button" type="submit">Cancel</button>
-                                    </form>
-                                <?php endif; ?>
-                                <?php if ($status === 'Completed'): ?>
-                                    <a
-                                        class="appointment-review-link"
-                                        href="<?= !empty($appointment['review_id'])
-                                            ? 'reviews.php?edit=' . (int) $appointment['review_id']
-                                            : 'reviews.php?appointment_id=' . (int) $appointment['appointment_id'] ?>"
-                                    ><?= !empty($appointment['review_id']) ? 'Edit Review' : 'Write Review' ?></a>
-                                <?php endif; ?>
                                 <?php if ($canBookAgain): ?>
-                                    <form method="post" action="booking.php">
+                                    <form class="customer-appointment-rebook-form" method="post" action="booking.php">
                                         <input type="hidden" name="csrf_token" value="<?= auth_escape(auth_csrf_token()) ?>">
                                         <input type="hidden" name="booking_action" value="rebook_appointment">
                                         <input type="hidden" name="appointment_id" value="<?= (int) $appointment['appointment_id'] ?>">
@@ -238,6 +237,32 @@ require __DIR__ . '/../includes/customer_header.php';
                                         </button>
                                     </form>
                                 <?php endif; ?>
+                                <details class="customer-appointment-menu">
+                                    <summary
+                                        class="customer-appointment-menu-toggle"
+                                        aria-label="More actions for appointment #<?= (int) $appointment['appointment_id'] ?>"
+                                        title="More actions"
+                                    >
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <circle cx="12" cy="12" r="1.5"></circle>
+                                            <circle cx="12" cy="5" r="1.5"></circle>
+                                            <circle cx="12" cy="19" r="1.5"></circle>
+                                        </svg>
+                                    </summary>
+                                    <div class="customer-appointment-menu-panel">
+                                        <a class="customer-appointment-menu-item" href="appointment-details.php?id=<?= (int) $appointment['appointment_id'] ?>">View Details</a>
+                                        <?php if ($canCancel): ?>
+                                            <form class="customer-appointment-menu-form" method="post" action="appointments.php" onsubmit="return confirm('Cancel this appointment?');">
+                                                <input type="hidden" name="csrf_token" value="<?= auth_escape(auth_csrf_token()) ?>">
+                                                <input type="hidden" name="appointment_id" value="<?= (int) $appointment['appointment_id'] ?>">
+                                                <button class="customer-appointment-menu-item customer-appointment-menu-item--danger" type="submit">Cancel Appointment</button>
+                                            </form>
+                                        <?php endif; ?>
+                                        <?php if ($status === 'Completed'): ?>
+                                            <a class="customer-appointment-menu-item" href="<?= auth_escape($reviewUrl) ?>"><?= !empty($appointment['review_id']) ? 'Edit Review' : 'Write Review' ?></a>
+                                        <?php endif; ?>
+                                    </div>
+                                </details>
                             </div>
                         </td>
                     </tr>

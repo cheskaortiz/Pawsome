@@ -293,6 +293,53 @@
     text-align: right;
 }
 
+.customer-appointment-detail-card {
+    max-width: 860px;
+}
+
+.customer-appointment-detail-card > h2 {
+    margin-bottom: 16px;
+}
+
+.customer-appointment-pickup {
+    margin-top: 20px;
+    padding: 16px 18px;
+    border: 1px solid #dce7ff;
+    border-radius: 14px;
+    background: #f7f9ff;
+}
+
+.customer-appointment-pickup h3,
+.customer-appointment-notes h3 {
+    margin: 0 0 10px;
+    color: #1F2A44;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.customer-appointment-pickup p,
+.customer-appointment-notes p {
+    margin: 0;
+    color: #626b72;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.customer-appointment-pickup .customer-detail-list {
+    gap: 7px;
+}
+
+.customer-appointment-pickup .customer-detail-list > div:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.customer-appointment-notes {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #f0eee7;
+}
+
 .customer-card-note {
     margin: 14px 0 0;
     color: #687079;
@@ -419,41 +466,6 @@
 .customer-status--rejected {
     color: var(--status-cancelled-text);
     background: var(--status-cancelled-bg);
-}
-
-.appointment-cancel-button {
-    padding: 7px 10px;
-    border: 1px solid #e8b8b2;
-    border-radius: 8px;
-    color: #8a3028;
-    background: #fff;
-    font: inherit;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.appointment-cancel-button:hover {
-    background: #fff3f1;
-}
-
-.appointment-review-link {
-    display: inline-block;
-    margin-top: 5px;
-    padding: 7px 10px;
-    border: 1px solid #c9deeb;
-    border-radius: 8px;
-    color: #315d78;
-    background: #f2f8fc;
-    font-size: 11px;
-    font-weight: 800;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.appointment-review-link:hover {
-    border-color: #9dc3db;
-    background: #eaf4fb;
 }
 
 .customer-muted {
@@ -2204,8 +2216,14 @@
     height: 72px;
 }
 
-.customer-page--appointments .customer-table td:last-child {
-    min-width: 140px;
+.customer-page--appointments .customer-appointment-actions-heading,
+.customer-page--appointments .customer-appointment-actions-cell {
+    width: 176px;
+    min-width: 176px;
+}
+
+.customer-page--appointments .customer-appointment-pickup-cell {
+    min-width: 112px;
 }
 
 .customer-page--appointments .customer-appointment-price-value,
@@ -2225,27 +2243,113 @@
 
 .customer-page--appointments .customer-appointment-actions {
     display: flex;
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 5px;
+    min-height: 36px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
 }
 
 .customer-page--appointments .customer-appointment-actions form {
     margin: 0;
 }
 
-.customer-page--appointments .appointment-cancel-button {
-    border-color: #E5484D;
+.customer-page--appointments .customer-appointment-rebook-form {
+    flex: 0 0 auto;
+}
+
+.customer-page--appointments .customer-appointment-menu {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.customer-page--appointments .customer-appointment-menu > summary {
+    list-style: none;
+}
+
+.customer-page--appointments .customer-appointment-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.customer-page--appointments .customer-appointment-menu-toggle {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    box-sizing: border-box;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #E5E8EF;
     border-radius: 12px;
+    color: #1F2A44;
+    background: #fff;
+    cursor: pointer;
+}
+
+.customer-page--appointments .customer-appointment-menu-toggle svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.customer-page--appointments .customer-appointment-menu-toggle:hover,
+.customer-page--appointments .customer-appointment-menu[open] .customer-appointment-menu-toggle {
+    border-color: #C8D7FA;
+    background: #EEF3FF;
+}
+
+.customer-page--appointments .customer-appointment-menu-toggle:focus-visible {
+    outline: 3px solid #2B55C9;
+    outline-offset: 2px;
+}
+
+.customer-page--appointments .customer-appointment-menu-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 20;
+    min-width: 176px;
+    padding: 6px;
+    border: 1px solid #F0E3C8;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--shadow-soft);
+}
+
+.customer-page--appointments .customer-appointment-menu-form {
+    display: block;
+}
+
+.customer-page--appointments .customer-appointment-menu-item {
+    display: flex;
+    width: 100%;
+    min-height: 36px;
+    box-sizing: border-box;
+    align-items: center;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    color: #1F2A44;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.customer-page--appointments .customer-appointment-menu-item:hover,
+.customer-page--appointments .customer-appointment-menu-item:focus-visible {
+    background: #F4F6FC;
+}
+
+.customer-page--appointments .customer-appointment-menu-item--danger {
     color: #B42318;
 }
 
-.customer-page--appointments .appointment-review-link {
-    margin: 0;
-    border: 1px solid #2B55C9;
-    border-radius: 12px;
-    color: #2B55C9;
-    background: #fff;
+.customer-page--appointments .customer-appointment-menu-item--danger:hover,
+.customer-page--appointments .customer-appointment-menu-item--danger:focus-visible {
+    background: #FFF3F1;
 }
 
 .customer-page--appointments .appointment-book-again-button {
@@ -2263,12 +2367,10 @@
     transition: background-color .18s ease, transform .18s ease;
 }
 
-.customer-page--appointments .appointment-cancel-button,
-.customer-page--appointments .appointment-review-link,
 .customer-page--appointments .appointment-book-again-button {
     display: inline-flex;
     width: 100px;
-    min-height: 32px;
+    min-height: 36px;
     box-sizing: border-box;
     align-items: center;
     justify-content: center;
@@ -2280,14 +2382,6 @@
 
 .customer-page--appointments .appointment-book-again-button {
     font-size: 13px;
-}
-
-.customer-page--appointments .appointment-cancel-button {
-    font-size: 10px;
-}
-
-.customer-page--appointments .appointment-review-link {
-    font-size: 12px;
 }
 
 .customer-page--appointments .appointment-book-again-button:hover {
@@ -3880,6 +3974,7 @@ body.customer-app.customer-page--reviews[data-customer-theme="dark"] .customer-m
 }
 
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-detail-list > div,
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-notes,
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-service-meta,
 body.customer-app[data-customer-theme="dark"] .customer-main .pet-card-actions,
 body.customer-app[data-customer-theme="dark"] .customer-main .pet-upload-section,
@@ -3887,6 +3982,21 @@ body.customer-app[data-customer-theme="dark"] .customer-main .pet-form-actions,
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-profile-actions,
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-settings-actions {
     border-color: var(--customer-border);
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-pickup {
+    border-color: var(--customer-border);
+    background: #293957;
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-pickup h3,
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-notes h3 {
+    color: var(--customer-text);
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-pickup p,
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-notes p {
+    color: var(--customer-muted);
 }
 
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-info,
@@ -4256,18 +4366,51 @@ body.customer-app[data-customer-theme="dark"] .customer-main .button-primary:hov
     background: var(--blue-deep-hover);
 }
 
-body.customer-app[data-customer-theme="dark"] .customer-main .pet-delete-button,
-body.customer-app[data-customer-theme="dark"] .customer-main .appointment-cancel-button {
+body.customer-app[data-customer-theme="dark"] .customer-main .pet-delete-button {
     border-color: #A3413B;
     color: #FFBBB4;
     background: #492727;
 }
 
-body.customer-app[data-customer-theme="dark"] .customer-main .appointment-review-link,
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-review-action {
     border-color: #4A5D7C;
     color: #C6D6FF;
     background: #293957;
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-toggle {
+    border-color: var(--customer-border);
+    color: var(--customer-text);
+    background: var(--customer-surface);
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-toggle:hover,
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu[open] .customer-appointment-menu-toggle {
+    background: #293957;
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-panel {
+    border-color: var(--customer-border);
+    background: var(--customer-surface);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-item {
+    color: var(--customer-text);
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-item:hover,
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-item:focus-visible {
+    background: #293957;
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-item--danger {
+    color: #FFBBB4;
+}
+
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-item--danger:hover,
+body.customer-app[data-customer-theme="dark"] .customer-main .customer-appointment-menu-item--danger:focus-visible {
+    background: #492727;
 }
 
 body.customer-app[data-customer-theme="dark"].customer-page--appointments .customer-main .appointment-book-again-button,
