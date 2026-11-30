@@ -97,6 +97,9 @@ $customerIcons = [
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="../assets/css/shared/portal.css">
     <link rel="stylesheet" href="../assets/css/customer/customer.css">
+    <?php if ($activeCustomerPage === 'pricelist'): ?>
+        <link rel="stylesheet" href="../assets/css/prices.css">
+    <?php endif; ?>
     <?php if ($activeCustomerPage === 'reviews'): ?>
         <link rel="stylesheet" href="../assets/css/customer/reviews.css">
     <?php endif; ?>

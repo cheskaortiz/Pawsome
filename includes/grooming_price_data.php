@@ -55,3 +55,84 @@ function grooming_format_service_price(array $service): string
 
     return $priceNote === '' ? $price : $price . ' (' . $priceNote . ')';
 }
+
+function grooming_apply_cat_catalog(array $grouped): array
+{
+    $makeService = static function (string $serviceName, string $petSize, int $duration, float $price): array {
+        return [
+            'service_name' => $serviceName,
+            'pet_size' => $petSize,
+            'duration' => $duration,
+            'price' => $price,
+            'price_note' => '',
+        ];
+    };
+
+    $catalog = [];
+    if (!empty($grouped['Cat']['A La Carte Services (Flat Rate)'])) {
+        $catalog['A La Carte Services (Flat Rate)'] =
+            $grouped['Cat']['A La Carte Services (Flat Rate)'];
+    }
+    $sizeDependent = [
+        'Basic Bath & Blowdry' => [
+            ['Extra Large', 60, 400.00],
+            ['Large', 45, 350.00],
+            ['Medium', 40, 300.00],
+            ['Small', 30, 250.00],
+        ],
+        'Haircut / Trim' => [
+            ['Extra Large', 60, 450.00],
+            ['Large', 45, 400.00],
+            ['Medium', 40, 350.00],
+            ['Small', 30, 300.00],
+        ],
+        'Sanitary Trim (Paws, Rear, Privates)' => [
+            ['Extra Large', 25, 210.00],
+            ['Large', 20, 190.00],
+            ['Medium', 20, 170.00],
+            ['Small', 15, 150.00],
+        ],
+    ];
+
+    $catalogKey = 'A La Carte Services (Size-Dependent)';
+    $catalog[$catalogKey] = [];
+    foreach ($sizeDependent as $serviceName => $priceRows) {
+        foreach ($priceRows as $priceRow) {
+            $petSize = $priceRow[0];
+            $duration = $priceRow[1];
+            $price = $priceRow[2];
+            $catalog[$catalogKey][] =
+                $makeService($serviceName, $petSize, $duration, $price);
+        }
+    }
+
+    $packagePrices = [
+        'Basic Groom' => [
+            ['Extra Large Cat', 'Extra Large', 120, 900.00],
+            ['Large Cat', 'Large', 90, 800.00],
+            ['Medium Cat', 'Medium', 75, 700.00],
+            ['Small Cat', 'Small', 60, 600.00],
+        ],
+        'Premium Groom' => [
+            ['Extra Large Cat', 'Extra Large', 150, 1050.00],
+            ['Large Cat', 'Large', 120, 950.00],
+            ['Medium Cat', 'Medium', 105, 850.00],
+            ['Small Cat', 'Small', 90, 750.00],
+        ],
+    ];
+
+    foreach ($packagePrices as $categoryName => $priceRows) {
+        $catalog[$categoryName] = [];
+        foreach ($priceRows as $priceRow) {
+            $serviceName = $priceRow[0];
+            $petSize = $priceRow[1];
+            $duration = $priceRow[2];
+            $price = $priceRow[3];
+            $catalog[$categoryName][] =
+                $makeService($serviceName, $petSize, $duration, $price);
+        }
+    }
+
+    $grouped['Cat'] = $catalog;
+    return $grouped;
+}

@@ -1850,14 +1850,16 @@
 .customer-page--home .customer-main-column,
 .customer-page--pets .customer-main-column,
 .customer-page--appointments .customer-main-column,
-.customer-page--reviews .customer-main-column {
+.customer-page--reviews .customer-main-column,
+.customer-page--pricelist .customer-main-column {
     background: #FFF9EC;
 }
 
 .customer-page--home .customer-main,
 .customer-page--pets .customer-main,
 .customer-page--appointments .customer-main,
-.customer-page--reviews .customer-main {
+.customer-page--reviews .customer-main,
+.customer-page--pricelist .customer-main {
     width: min(1120px, 100%);
     max-width: none;
     padding: 28px clamp(22px, 5vw, 64px) 56px;
@@ -1867,7 +1869,8 @@
 .customer-page--home .customer-topbar,
 .customer-page--pets .customer-topbar,
 .customer-page--appointments .customer-topbar,
-.customer-page--reviews .customer-topbar {
+.customer-page--reviews .customer-topbar,
+.customer-page--pricelist .customer-topbar {
     min-height: 82px;
     padding-inline: clamp(22px, 5vw, 64px);
     border-bottom: 1px solid #F0E3C8;
@@ -1907,7 +1910,8 @@
 .customer-page--home .customer-page-heading,
 .customer-page--pets .customer-page-heading,
 .customer-page--appointments .customer-page-heading,
-.customer-page--reviews .customer-page-heading {
+.customer-page--reviews .customer-page-heading,
+.customer-page--pricelist .customer-page-heading {
     margin-bottom: 22px;
 }
 
@@ -1968,7 +1972,8 @@
 .customer-page--home .eyebrow,
 .customer-page--pets .eyebrow,
 .customer-page--appointments .eyebrow,
-.customer-page--reviews .eyebrow {
+.customer-page--reviews .eyebrow,
+.customer-page--pricelist .eyebrow {
     color: #2B55C9;
     font-size: 9px;
     font-weight: 800;
@@ -1979,7 +1984,8 @@
 .customer-page--home .customer-section-heading h2,
 .customer-page--pets .customer-page-heading h1,
 .customer-page--appointments .customer-page-heading h1,
-.customer-page--reviews .customer-page-heading h1 {
+.customer-page--reviews .customer-page-heading h1,
+.customer-page--pricelist .customer-page-heading h1 {
     color: #1F2A44;
     font-family: var(--font-heading);
 }
@@ -2652,7 +2658,7 @@ body.customer-app .customer-main {
     font-family: var(--font-body);
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-main {
+body.customer-app .customer-main {
     color: #1F2A44;
     font-size: 13px;
 }
@@ -2661,7 +2667,7 @@ body.customer-app .customer-main h1 {
     font-family: var(--font-heading);
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-main h1 {
+body.customer-app .customer-main h1 {
     font-size: clamp(30px, 3.6vw, 43px);
     font-weight: 1000;
     letter-spacing: -1.6px;
@@ -2673,7 +2679,7 @@ body.customer-app .customer-main h2 {
     font-family: var(--font-heading);
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-main h2 {
+body.customer-app .customer-main h2 {
     font-size: 20px;
     font-weight: 900;
     letter-spacing: -.35px;
@@ -2683,22 +2689,22 @@ body.customer-app .customer-main h3 {
     font-family: var(--font-heading);
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-main h3 {
+body.customer-app .customer-main h3 {
     font-weight: 900;
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-main p {
+body.customer-app .customer-main p {
     font-size: 13px;
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-main .eyebrow {
+body.customer-app .customer-main .eyebrow {
     font-size: 10px;
     font-weight: 900;
     letter-spacing: .11em;
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-main label:not(.booking-pet-option):not(.customer-review-rating-option):not(.booking-time-option),
-body.customer-app:not(.customer-page--pricelist) .customer-main legend {
+body.customer-app .customer-main label:not(.booking-pet-option):not(.customer-review-rating-option):not(.booking-time-option),
+body.customer-app .customer-main legend {
     font-size: 10px;
     font-weight: 800;
     letter-spacing: .04em;
@@ -2710,8 +2716,8 @@ body.customer-app button {
     font-family: var(--font-body);
 }
 
-body.customer-app:not(.customer-page--pricelist) .button,
-body.customer-app:not(.customer-page--pricelist) button {
+body.customer-app .button,
+body.customer-app button {
     font-size: 14px;
     font-weight: 700;
 }
@@ -2721,7 +2727,7 @@ body.customer-app .customer-sidebar-bottom button.customer-nav-link {
     font-weight: 700;
 }
 
-body.customer-app:not(.customer-page--pricelist) .button-small {
+body.customer-app .button-small {
     font-size: 13px;
 }
 
@@ -2729,7 +2735,7 @@ body.customer-app .customer-topbar-label {
     font-family: var(--font-body);
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-topbar-label {
+body.customer-app .customer-topbar-label {
     font-size: 10px;
     font-weight: 900;
 }
@@ -2738,7 +2744,7 @@ body.customer-app .customer-topbar-greeting {
     font-family: var(--font-heading);
 }
 
-body.customer-app:not(.customer-page--pricelist) .customer-topbar-greeting {
+body.customer-app .customer-topbar-greeting {
     font-size: 16px;
     font-weight: 900;
 }
@@ -3151,12 +3157,12 @@ body.customer-app .customer-preferences-dialog .customer-preferences-secondary {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    body.customer-app:not(.customer-page--pricelist) .customer-main {
+    body.customer-app .customer-main {
         padding-top: 27px;
         font-size: 13px;
     }
 
-    body.customer-app:not(.customer-page--pricelist) .customer-main h1 {
+    body.customer-app .customer-main h1 {
         font-size: 30px;
     }
 }
@@ -3973,6 +3979,165 @@ body.customer-app[data-customer-theme="dark"] .customer-main .customer-price-siz
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-pricelist-category--premium-groom > h3 {
     color: #D9CBFF;
     background: #3A315A;
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-category-card,
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-size-card {
+    border-color: var(--customer-border);
+    color: var(--customer-text);
+    background: var(--customer-surface);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .16);
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-category-table > h3,
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-size-card h4,
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-groom-size-card h4,
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-table th {
+    color: #E2E9F7;
+    background: #293957;
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-category-table--flat-rate .prices-table th {
+    color: var(--ink-on-blue);
+    background: var(--customer-accent);
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-category-table--basic-groom .prices-groom-size-card h4 {
+    color: #C6D6FF;
+    background: #293957;
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-category-table--premium-groom .prices-groom-size-card h4 {
+    color: #D9CBFF;
+    background: #3A315A;
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-table td {
+    border-color: var(--customer-border);
+    color: var(--customer-muted);
+    background: var(--customer-surface);
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-table tbody tr:nth-child(even) td {
+    background: #293957;
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-table tbody tr:hover td {
+    background: #33415F;
+}
+
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .prices-table td:last-child,
+body.customer-app.customer-page--pricelist[data-customer-theme="dark"] .customer-main .customer-price-note {
+    color: var(--customer-muted);
+}
+
+.customer-page--pricelist .customer-page-heading h1 {
+    margin-block: 6px 8px;
+    font-size: clamp(30px, 3.6vw, 43px);
+}
+
+.customer-page--pricelist .customer-page-heading p {
+    max-width: 620px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.customer-page--pricelist .prices-tabs {
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.customer-page--pricelist .prices-tab {
+    min-height: 40px;
+    padding-inline: 16px;
+    font-size: 10px;
+}
+
+.customer-page--pricelist .prices-panel-grid {
+    gap: 16px 14px;
+}
+
+.customer-page--pricelist .prices-category-table > h3 {
+    gap: 9px;
+    margin-bottom: 10px;
+    font-size: 17px;
+}
+
+.customer-page--pricelist .prices-category-table > h3::before {
+    width: 10px;
+    height: 10px;
+    flex-basis: 10px;
+}
+
+.customer-page--pricelist .prices-groom-size-card h4,
+.customer-page--pricelist .prices-size-card h4 {
+    padding: 12px 16px;
+    font-size: 15px;
+}
+
+.customer-page--pricelist .prices-table th,
+.customer-page--pricelist .prices-table td {
+    padding: 10px 13px;
+    font-size: 12px;
+}
+
+.customer-page--pricelist .prices-table th {
+    font-size: 11px;
+}
+
+.customer-page--pricelist .prices-size-grid {
+    gap: 12px;
+}
+
+.customer-page--pricelist .prices-note,
+.customer-page--pricelist .customer-price-note {
+    margin-top: 14px;
+    font-size: 11px;
+}
+
+@media (max-width: 650px) {
+    .customer-page--pricelist .customer-page-heading {
+        margin-bottom: 18px;
+    }
+
+    .customer-page--pricelist .customer-page-heading h1 {
+        font-size: 30px;
+    }
+
+    .customer-page--pricelist .prices-tabs {
+        gap: 6px;
+        margin-bottom: 18px;
+    }
+
+    .customer-page--pricelist .prices-tab {
+        min-height: 38px;
+        flex: 1 1 135px;
+        padding-inline: 8px;
+        font-size: 9px;
+    }
+
+    .customer-page--pricelist .prices-panel-grid,
+    .customer-page--pricelist .prices-flat-rate-grid,
+    .customer-page--pricelist .prices-size-grid {
+        gap: 10px;
+    }
+
+    .customer-page--pricelist .prices-category-table > h3 {
+        margin-bottom: 9px;
+        font-size: 16px;
+    }
+
+    .customer-page--pricelist .prices-groom-size-card h4,
+    .customer-page--pricelist .prices-size-card h4 {
+        padding: 11px 13px;
+        font-size: 14px;
+    }
+
+    .customer-page--pricelist .prices-table th,
+    .customer-page--pricelist .prices-table td {
+        padding: 9px 10px;
+        font-size: 11px;
+    }
 }
 
 body.customer-app[data-customer-theme="dark"] .customer-main .customer-price-size-card:nth-child(2) h4 {

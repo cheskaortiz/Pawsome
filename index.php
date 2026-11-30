@@ -1,5 +1,49 @@
 <?php
 $currentYear = date('Y');
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/grooming_price_data.php';
+
+$priceLoadError = false;
+try {
+    $groomingServices = grooming_get_available_services($conn);
+    $groomingServicesBySpecies = grooming_group_services_by_species($groomingServices);
+} catch (mysqli_sql_exception $exception) {
+    error_log('Pawsome public pricelist query failed: ' . $exception->getMessage());
+    $groomingServices = [];
+    $groomingServicesBySpecies = ['Dog' => [], 'Cat' => [], 'Other' => []];
+    $priceLoadError = true;
+}
+
+$priceServiceNames = [];
+foreach ($groomingServices as $service) {
+    if (!in_array((string) $service['species'], ['Dog', 'Cat'], true)) {
+        continue;
+    }
+
+    $serviceCategory = (string) $service['category'];
+    $serviceName = in_array($serviceCategory, ['Basic Groom', 'Premium Groom'], true)
+        ? $serviceCategory
+        : (string) $service['service_name'];
+    if ($serviceName !== '') {
+        $priceServiceNames[$serviceName] = $serviceName;
+    }
+}
+$priceServiceNames = array_values($priceServiceNames);
+sort($priceServiceNames, SORT_NATURAL | SORT_FLAG_CASE);
+
+$selectedPriceService = $_GET['service'] ?? 'all';
+if (
+    !is_string($selectedPriceService)
+    || ($selectedPriceService !== 'all' && !in_array($selectedPriceService, $priceServiceNames, true))
+) {
+    $selectedPriceService = 'all';
+}
+
+$serviceSearchQuery = $_GET['query'] ?? '';
+if (!is_string($serviceSearchQuery)) {
+    $serviceSearchQuery = '';
+}
+$serviceSearchQuery = trim($serviceSearchQuery);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -12,10 +56,9 @@ $currentYear = date('Y');
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <link rel="stylesheet" href="assets/css/about.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=<?= (int) filemtime(__DIR__ . '/assets/css/style.css') ?>">
     <link rel="stylesheet" href="assets/css/booking.css">
-    <link rel="stylesheet" href="assets/css/prices.css">
+    <link rel="stylesheet" href="assets/css/prices.css?v=<?= (int) filemtime(__DIR__ . '/assets/css/prices.css') ?>">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -36,44 +79,62 @@ $currentYear = date('Y');
             </a>
 
             <nav class="main-nav" aria-label="Main navigation">
-                <a class="nav-link active" href="index.php" aria-current="page">Home</a>
-                <a class="nav-link" href="#services">Services</a>
-                <a class="nav-link" href="#about">About Us</a>
-                <a class="nav-link" href="#booking">Booking</a>
-                <a class="nav-link" href="#prices">Prices</a>
+                <a class="nav-link active" href="index.php#home" aria-current="page" data-nav-target="home">Home</a>
+                <a class="nav-link" href="#services" data-nav-target="services">About Us</a>
+                <a class="nav-link" href="#popular-picks" data-nav-target="popular-picks">Services</a>
+                <a class="nav-link" href="#booking" data-nav-target="booking">Booking</a>
+                <a class="nav-link" href="#prices" data-nav-target="prices">Prices</a>
                 <a class="nav-link nav-login" href="customer/login.php">Log In</a>
                 <a class="button button-small button-primary nav-register" href="customer/register.php">Register</a>
+                <span class="nav-indicator" aria-hidden="true"></span>
             </nav>
         </div>
     </header>
 
     <main id="main-content">
-        <section class="hero section-shell">
+        <section class="hero section-shell" id="home">
             <div class="container hero-container">
-                <form class="hero-search" id="service-search-form" action="#services" role="search">
+                <form class="hero-search" id="service-search-form" method="get" action="index.php#prices" role="search">
                     <div class="hero-search-field">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
                         <label class="sr-only" for="service-search-input">Search grooming services</label>
-                        <input id="service-search-input" type="search" name="query" placeholder="Search for pet grooming services..." autocomplete="off">
+                        <input id="service-search-input" type="search" name="query" value="<?= htmlspecialchars($serviceSearchQuery, ENT_QUOTES, 'UTF-8') ?>" placeholder="Search for pet grooming services..." autocomplete="off">
                     </div>
-                    <label class="sr-only" for="service-category">Service category</label>
-                    <select class="hero-search-category" id="service-category" name="category">
-                        <option value="all">All Categories</option>
-                        <option value="bath">Bath and Blow Dry</option>
-                        <option value="haircut">Haircut and Styling</option>
-                        <option value="nails">Nail Trimming</option>
-                        <option value="ear">Ear Cleaning</option>
-                        <option value="full">Full Grooming</option>
+                    <label class="sr-only" for="price-service">Pricelist service</label>
+                    <select class="hero-search-category" id="price-service" name="service">
+                        <option value="all"<?= $selectedPriceService === 'all' ? ' selected' : '' ?>>All Services</option>
+                        <?php foreach ($priceServiceNames as $serviceName): ?>
+                            <option value="<?= htmlspecialchars($serviceName, ENT_QUOTES, 'UTF-8') ?>"<?= $selectedPriceService === $serviceName ? ' selected' : '' ?>>
+                                <?= htmlspecialchars($serviceName, ENT_QUOTES, 'UTF-8') ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                     <button class="hero-search-submit" type="submit" aria-label="Search services">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
                     </button>
                 </form>
 
+                <span class="hero-handling-badge" aria-hidden="true">Gentle<br>handling</span>
+                <span class="hero-heart-chip" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.1-8.8 10-8.8 10s-8.8-4.9-8.8-10A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg>
+                </span>
+                <span class="hero-paw-print hero-paw-print-one" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><ellipse cx="9" cy="8" rx="3" ry="4"/><ellipse cx="16" cy="6" rx="3" ry="4"/><ellipse cx="23" cy="8" rx="3" ry="4"/><ellipse cx="27" cy="14" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                </span>
+                <span class="hero-paw-print hero-paw-print-two" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><ellipse cx="9" cy="8" rx="3" ry="4"/><ellipse cx="16" cy="6" rx="3" ry="4"/><ellipse cx="23" cy="8" rx="3" ry="4"/><ellipse cx="27" cy="14" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                </span>
+                <span class="hero-paw-print hero-paw-print-three" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><ellipse cx="9" cy="8" rx="3" ry="4"/><ellipse cx="16" cy="6" rx="3" ry="4"/><ellipse cx="23" cy="8" rx="3" ry="4"/><ellipse cx="27" cy="14" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                </span>
+                <span class="hero-paw-print hero-paw-print-four" aria-hidden="true">
+                    <svg viewBox="0 0 32 32"><ellipse cx="9" cy="8" rx="3" ry="4"/><ellipse cx="16" cy="6" rx="3" ry="4"/><ellipse cx="23" cy="8" rx="3" ry="4"/><ellipse cx="27" cy="14" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                </span>
                 <div class="hero-grid">
                     <figure class="hero-pet hero-pet-cat">
                         <img src="assets/images/cat-happy.png" alt="A friendly black-and-white cat resting its paws on a ledge">
                         <figcaption>Cat-friendly care</figcaption>
+                        <span class="hero-pet-ribbon">Tails wagging!</span>
                     </figure>
 
                     <div class="hero-copy">
@@ -84,18 +145,32 @@ $currentYear = date('Y');
                             <a class="button button-primary" href="customer/appointments.php">Book an Appointment <span aria-hidden="true">→</span></a>
                             <a class="text-link" href="#services">Explore services <span aria-hidden="true">↓</span></a>
                         </div>
-                        <div class="hero-note">
-                            <span class="note-icon" aria-hidden="true">
-                                <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10.1A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 2.9C19 15.6 12 20 12 20Z"/><path d="M8.8 12.1h1.7l1-2.1 1.8 4 1-1.9h1.2"/></svg>
-                            </span>
-                            <span>Thoughtful care for every kind of coat</span>
-                        </div>
                     </div>
 
                     <figure class="hero-pet hero-pet-dog">
                         <img src="assets/images/dog-happy.png" alt="A gentle golden retriever enjoying a sunny day">
                         <figcaption>Good-dog grooming</figcaption>
+                        <span class="hero-rating">
+                            <span class="hero-rating-stars" aria-label="5 stars">★★★★★</span>
+                            <span>Pet-parent approved</span>
+                        </span>
                     </figure>
+                </div>
+            </div>
+            <div class="hero-ticker" aria-hidden="true">
+                <div class="hero-ticker-track">
+                    <span>Brush</span><span class="hero-ticker-paw"></span>
+                    <span>Trim</span><span class="hero-ticker-paw"></span>
+                    <span>Nails</span><span class="hero-ticker-paw"></span>
+                    <span>Ears</span><span class="hero-ticker-paw"></span>
+                    <span>Teeth</span><span class="hero-ticker-paw"></span>
+                    <span>Bath</span><span class="hero-ticker-paw"></span>
+                    <span>Brush</span><span class="hero-ticker-paw"></span>
+                    <span>Trim</span><span class="hero-ticker-paw"></span>
+                    <span>Nails</span><span class="hero-ticker-paw"></span>
+                    <span>Ears</span><span class="hero-ticker-paw"></span>
+                    <span>Teeth</span><span class="hero-ticker-paw"></span>
+                    <span>Bath</span>
                 </div>
             </div>
         </section>
@@ -141,12 +216,12 @@ $currentYear = date('Y');
                         <span class="service-detail">Small detail, big comfort</span>
                     </article>
                 </div>
-                <p class="service-search-empty" id="service-search-empty" role="status" hidden>No matching services found. Try another search or category.</p>
+                <p class="service-search-empty" id="service-search-empty" role="status" hidden>No matching services found. Try another search.</p>
                 <p class="service-note">Our listed services are examples. Details and availability can be confirmed when booking.</p>
             </div>
         </section>
 
-        <?php require __DIR__ . '/includes/about.php'; ?>
+        <?php require __DIR__ . '/includes/popular-picks.php'; ?>
         <?php require __DIR__ . '/includes/booking.php'; ?>
         <?php require __DIR__ . '/includes/prices.php'; ?>
 
@@ -158,7 +233,6 @@ $currentYear = date('Y');
                 </div>
                 <div class="benefit-grid">
                     <article class="benefit-item">
-                        <span class="benefit-number">01</span>
                         <div class="benefit-icon" aria-hidden="true">
                             <svg viewBox="0 0 48 48"><rect x="10" y="13" width="28" height="27" rx="5"/><path d="M16 9v8m16-8v8M10 21h28m-21 7 4 4 8-8"/></svg>
                         </div>
@@ -166,7 +240,6 @@ $currentYear = date('Y');
                         <p>Request a grooming appointment without the back-and-forth.</p>
                     </article>
                     <article class="benefit-item">
-                        <span class="benefit-number">02</span>
                         <div class="benefit-icon" aria-hidden="true">
                             <svg viewBox="0 0 48 48"><path d="M15 9h18a3 3 0 0 1 3 3v27H12V12a3 3 0 0 1 3-3Z"/><path d="M18 9V7h12v2m-11 9h10m-10 6h12m-12 6h8"/></svg>
                         </div>
@@ -174,7 +247,6 @@ $currentYear = date('Y');
                         <p>Keep the important details of your pet's grooming care together.</p>
                     </article>
                     <article class="benefit-item">
-                        <span class="benefit-number">03</span>
                         <div class="benefit-icon" aria-hidden="true">
                             <svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="15"/><path d="M24 16v10l7 4M18 7h12"/></svg>
                         </div>
@@ -182,12 +254,50 @@ $currentYear = date('Y');
                         <p>Check in on your appointment details and keep plans clear.</p>
                     </article>
                     <article class="benefit-item">
-                        <span class="benefit-number">04</span>
                         <div class="benefit-icon" aria-hidden="true">
                             <svg viewBox="0 0 48 48"><path d="M24 39s-15-9.4-15-21.6A8.3 8.3 0 0 1 24 11a8.3 8.3 0 0 1 15 6.4C39 29.6 24 39 24 39Z"/><path d="M15 24h5l2-4 4 9 2-5h5"/></svg>
                         </div>
                         <h3>Pet-focused care</h3>
                         <p>Thoughtful grooming that puts your pet's comfort first.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-section" id="contact">
+            <div class="container">
+                <div class="contact-heading">
+                    <span class="contact-eyebrow">Visit the shop</span>
+                    <h2>Come say <span>hello</span></h2>
+                </div>
+                <div class="contact-grid">
+                    <article class="contact-card contact-card--blue">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M19 10.1c0 5-7 10.4-7 10.4S5 15.1 5 10.1a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.2"/></svg>
+                        </span>
+                        <div class="contact-copy">
+                            <h3>Find us</h3>
+                            <address>108 Dumaguete Road, Diliman, Quezon City</address>
+                        </div>
+                    </article>
+                    <article class="contact-card contact-card--yellow">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>
+                        </span>
+                        <div class="contact-copy">
+                            <h3>Opening hours</h3>
+                            <p>Monday - Saturday:<br>9:00 AM - 5:00 PM</p>
+                        </div>
+                    </article>
+                    <article class="contact-card contact-card--mint">
+                        <span class="contact-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><rect x="4.5" y="6" width="15" height="12" rx="1"/><path d="m5 7 7 6 7-6"/></svg>
+                        </span>
+                        <div class="contact-copy">
+                            <h3>For Inquiries</h3>
+                            <a href="tel:+639266836736">Phone: 0926 683 6736</a>
+                            <a href="mailto:pawsomecare@gmail.com">Email: pawsomecare@gmail.com</a>
+                        </div>
                     </article>
                 </div>
             </div>
@@ -257,29 +367,113 @@ $currentYear = date('Y');
         </div>
     </footer>
     <script>
+        const mainNav = document.querySelector('.main-nav');
+        if (mainNav) {
+            const navItems = Array.from(mainNav.querySelectorAll('.nav-link, .nav-register'));
+            const navIndicator = mainNav.querySelector('.nav-indicator');
+
+            const setActiveNavItem = (activeItem) => {
+                if (!activeItem) {
+                    return;
+                }
+
+                navItems.forEach((item) => {
+                    const isActive = item === activeItem;
+                    item.classList.toggle('active', isActive);
+                    if (isActive) {
+                        item.setAttribute('aria-current', item.dataset.navTarget && item.dataset.navTarget !== 'home' ? 'location' : 'page');
+                    } else {
+                        item.removeAttribute('aria-current');
+                    }
+                });
+
+                const navBounds = mainNav.getBoundingClientRect();
+                const itemBounds = activeItem.getBoundingClientRect();
+                navIndicator.style.width = `${itemBounds.width}px`;
+                navIndicator.style.transform = `translate(${itemBounds.left - navBounds.left}px, ${itemBounds.bottom - navBounds.top - 6}px)`;
+            };
+
+            const navItemForTarget = (target) => navItems.find((item) => item.dataset.navTarget === target)
+                || (target === 'about' ? navItems.find((item) => item.dataset.navTarget === 'popular-picks') : null);
+            const activeFromHash = navItemForTarget(window.location.hash.slice(1));
+            const homeNavItem = navItemForTarget('home');
+            let activeNavItem = activeFromHash || homeNavItem;
+
+            setActiveNavItem(activeNavItem);
+            navItems.forEach((item) => {
+                item.addEventListener('click', () => {
+                    activeNavItem = item;
+                    setActiveNavItem(activeNavItem);
+                });
+            });
+
+            window.addEventListener('hashchange', () => {
+                const hashNavItem = navItemForTarget(window.location.hash.slice(1));
+                if (hashNavItem) {
+                    activeNavItem = hashNavItem;
+                    setActiveNavItem(activeNavItem);
+                }
+            });
+
+            const navSections = navItems
+                .map((item) => ({
+                    item,
+                    section: item.dataset.navTarget ? document.getElementById(item.dataset.navTarget) : null,
+                }))
+                .filter(({ section }) => section);
+            const updateActiveNavFromScroll = () => {
+                const activationPoint = window.scrollY + Math.min(window.innerHeight * .35, 260);
+                navSections.forEach(({ item, section }) => {
+                    if (section.getBoundingClientRect().top + window.scrollY <= activationPoint) {
+                        activeNavItem = item;
+                    }
+                });
+                setActiveNavItem(activeNavItem);
+            };
+            let scrollUpdatePending = false;
+            window.addEventListener('scroll', () => {
+                if (!scrollUpdatePending) {
+                    scrollUpdatePending = true;
+                    window.requestAnimationFrame(() => {
+                        scrollUpdatePending = false;
+                        updateActiveNavFromScroll();
+                    });
+                }
+            }, { passive: true });
+            window.addEventListener('resize', () => {
+                setActiveNavItem(activeNavItem);
+                updateActiveNavFromScroll();
+            });
+        }
+
         const serviceSearchForm = document.querySelector('#service-search-form');
         const serviceSearchInput = document.querySelector('#service-search-input');
-        const serviceCategory = document.querySelector('#service-category');
+        const priceServiceSelect = document.querySelector('#price-service');
         const serviceCards = document.querySelectorAll('.service-card');
         const serviceSearchEmpty = document.querySelector('#service-search-empty');
 
-        serviceSearchForm.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const query = serviceSearchInput.value.trim().toLowerCase();
-            const category = serviceCategory.value;
+        const applyServiceSearch = (query) => {
             let visibleCount = 0;
 
             serviceCards.forEach((card) => {
-                const matchesCategory = category === 'all' || card.dataset.category === category;
                 const matchesQuery = card.textContent.toLowerCase().includes(query);
-                card.hidden = !matchesCategory || !matchesQuery;
+                card.hidden = !matchesQuery;
                 visibleCount += card.hidden ? 0 : 1;
             });
 
             serviceSearchEmpty.hidden = visibleCount > 0;
-            document.querySelector('#services').scrollIntoView({
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-            });
+        };
+
+        const initialQuery = serviceSearchInput.value.trim().toLowerCase();
+        if (initialQuery !== '') {
+            applyServiceSearch(initialQuery);
+        }
+
+        serviceSearchForm.addEventListener('submit', () => {
+            const query = serviceSearchInput.value.trim();
+            serviceSearchForm.action = query !== '' && priceServiceSelect.value === 'all'
+                ? 'index.php#services'
+                : 'index.php#prices';
         });
     </script>
 </body>
