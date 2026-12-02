@@ -96,7 +96,7 @@
 }
 
 .admin-staff-table {
-    min-width: 930px;
+    min-width: 1120px;
 }
 
 .admin-staff-table-person {
@@ -222,6 +222,38 @@
 
 .admin-staff-form-instructions {
     margin: 12px 0;
+}
+
+.admin-staff-credentials {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #e9eeee;
+}
+
+.admin-staff-credentials-heading .eyebrow {
+    color: #71818a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.admin-staff-credentials-heading h3 {
+    margin: 4px 0 0;
+    color: var(--ink, #39464d);
+    font-family: var(--font-heading);
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.admin-staff-credentials .admin-staff-form-grid {
+    margin-top: 12px;
+}
+
+.admin-staff-credentials-hint {
+    margin: 9px 0 0;
+    color: #778188;
+    font-size: 11px;
 }
 
 .admin-staff-form-error {
@@ -449,6 +481,307 @@
     min-height: 32px;
 }
 
+.admin-staff-assignment-summary {
+    margin-bottom: 6px;
+    color: #536168;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.admin-staff-assignment-button,
+.admin-assignment-remove {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 9px;
+    border: 1px solid #c9deeb;
+    border-radius: 8px;
+    color: #315d78;
+    background: #f2f8fc;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.admin-staff-assignment-button:hover,
+.admin-assignment-remove:hover {
+    border-color: #9dc3db;
+    background: #eaf4fb;
+}
+
+.admin-staff-assignment-button:focus-visible,
+.admin-assignment-remove:focus-visible,
+.admin-assignment-pet-option input:focus-visible {
+    outline: 3px solid rgba(89, 153, 195, .24);
+    outline-offset: 2px;
+}
+
+.admin-staff-assignment-dialog {
+    width: min(940px, calc(100vw - 28px));
+}
+
+.admin-assignment-staff-field {
+    margin-top: 15px;
+}
+
+.admin-assignment-staff-field label {
+    display: block;
+    margin-bottom: 5px;
+    color: #68727a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.admin-assignment-staff-field input {
+    width: min(100%, 380px);
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #dde5e7;
+    border-radius: 9px;
+    color: #505961;
+    background: #f7f9f9;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-assignment-staff-field p,
+.admin-assignment-subtle {
+    margin: 6px 0 0;
+    color: #778188;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-assignment-feedback {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border: 1px solid #b7d9bd;
+    border-radius: 9px;
+    color: #285d38;
+    background: #edf8ef;
+    font-size: 12px;
+}
+
+.admin-assignment-feedback.is-error {
+    border-color: #e8b8b2;
+    color: #843d35;
+    background: #fdf2ef;
+}
+
+.admin-assignment-feedback[hidden] {
+    display: none;
+}
+
+.admin-assignment-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+}
+
+.admin-assignment-section {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e8eeee;
+    border-radius: 12px;
+    background: #fcfdfd;
+}
+
+.admin-assignment-section-heading .eyebrow {
+    color: #71818a;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.admin-assignment-section-heading h3 {
+    margin: 4px 0 12px;
+    color: var(--ink, #39464d);
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 900;
+}
+
+.admin-assignment-section .admin-staff-form-field + .admin-staff-form-field {
+    margin-top: 10px;
+}
+
+.admin-assignment-section .admin-staff-form-field input,
+.admin-assignment-section .admin-staff-form-field select {
+    min-height: 38px;
+}
+
+.admin-assignment-pets,
+.admin-assignment-list {
+    display: grid;
+    max-height: 230px;
+    gap: 7px;
+    margin-top: 10px;
+    padding: 8px;
+    overflow-y: auto;
+    border: 1px solid #e8eeee;
+    border-radius: 9px;
+    background: #fff;
+}
+
+.admin-assignment-pet-option {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    align-items: start;
+    gap: 7px 9px;
+    padding: 8px;
+    border: 1px solid #edf0ef;
+    border-radius: 8px;
+    color: #505961;
+    background: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-assignment-pet-option input {
+    width: 16px;
+    height: 16px;
+    margin: 1px 0 0;
+    accent-color: #315d78;
+}
+
+.admin-assignment-pet-option input:disabled {
+    cursor: not-allowed;
+}
+
+.admin-assignment-pet-name {
+    font-weight: 800;
+}
+
+.admin-assignment-pet-note {
+    grid-column: 2;
+    color: #778188;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.admin-assignment-empty {
+    margin: 0;
+    padding: 8px;
+    color: #778188;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.admin-assignment-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid #edf0ef;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.admin-assignment-row-copy {
+    min-width: 0;
+    color: #505961;
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.admin-assignment-state {
+    color: #285d38;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.admin-assignment-state.is-pending {
+    color: #8a5a00;
+}
+
+.admin-assignment-remove {
+    min-height: 28px;
+    padding: 4px 7px;
+    font-size: 9px;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-staff-assignment-summary,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-section-heading h3,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-row-copy {
+    color: #f0f3fb;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-staff-assignment-dialog {
+    border-color: #3a4b68;
+    color: #f0f3fb;
+    background: #202b40;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-staff-assignment-dialog .admin-staff-dialog-header,
+body.admin-app[data-admin-theme="dark"] .admin-staff-assignment-dialog .admin-staff-dialog-actions {
+    border-color: #3a4b68;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-staff-assignment-dialog .admin-staff-dialog-close,
+body.admin-app[data-admin-theme="dark"] .admin-staff-assignment-dialog .admin-staff-cancel {
+    border-color: #4a5d7c;
+    color: #e2e9f7;
+    background: #182238;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-assignment-section,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-pets,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-list,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-row,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-pet-option {
+    border-color: #3a4b68;
+    color: #e2e9f7;
+    background: #182238;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-assignment-staff-field label,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-staff-field p,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-subtle,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-pet-note,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-empty {
+    color: #bac5cc;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-assignment-staff-field input,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-section .admin-staff-form-field input,
+body.admin-app[data-admin-theme="dark"] .admin-assignment-section .admin-staff-form-field select {
+    border-color: #4a5d7c;
+    color: #f0f3fb;
+    background: #182238;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-assignment-state {
+    color: #9cddb0;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-assignment-state.is-pending {
+    color: #ffd46c;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-assignment-feedback {
+    border-color: #427350;
+    color: #b7e5c1;
+    background: #203d2c;
+}
+
+body.admin-app[data-admin-theme="dark"] .admin-assignment-feedback.is-error {
+    border-color: #81514c;
+    color: #ffd0c9;
+    background: #452b2b;
+}
+
 @media (max-width: 1120px) {
     .admin-staff-panel-heading {
         align-items: stretch;
@@ -472,6 +805,10 @@
     .admin-staff-detail-photo {
         width: min(100%, 240px);
         height: 220px;
+    }
+
+    .admin-assignment-layout {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
@@ -508,5 +845,19 @@
 
     .admin-staff-detail-actions {
         align-items: flex-start;
+    }
+
+    .admin-assignment-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .admin-assignment-state {
+        grid-row: 2;
+        grid-column: 1;
+    }
+
+    .admin-assignment-remove {
+        grid-row: 1 / span 2;
+        grid-column: 2;
     }
 }

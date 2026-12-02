@@ -29,7 +29,7 @@ if (
     !is_string($searchTerm)
     || auth_string_length(trim($searchTerm)) > 100
     || !is_string($roleFilter)
-    || !in_array($roleFilter, ['All', 'admin', 'customer'], true)
+    || !in_array($roleFilter, ['All', 'admin', 'customer', 'staff'], true)
     || !is_string($activityTypeFilter)
     || auth_string_length($activityTypeFilter) > 64
     || !is_string($fromDate)
@@ -174,7 +174,7 @@ $makePageUrl = static function (int $page) use ($queryParameters): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Review recorded Pawsome customer and administrator activity.">
+    <meta name="description" content="Review recorded Pawsome customer, staff, and administrator activity.">
     <meta name="theme-color" content="#fbf8ff">
     <title>Activity Log | Pawsome Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,7 +202,7 @@ $makePageUrl = static function (int $page) use ($queryParameters): string {
                     <div>
                         <span class="eyebrow">Accountability</span>
                         <h1>Activity <span>Log</span></h1>
-                        <p>Review successful actions recorded across customer and admin workflows.</p>
+                        <p>Review successful actions recorded across customer, staff, and admin workflows.</p>
                     </div>
                 </section>
 
@@ -250,6 +250,7 @@ $makePageUrl = static function (int $page) use ($queryParameters): string {
                                     <option value="All">All roles</option>
                                     <option value="admin"<?= $roleFilter === 'admin' ? ' selected' : '' ?>>Admin</option>
                                     <option value="customer"<?= $roleFilter === 'customer' ? ' selected' : '' ?>>Customer</option>
+                                    <option value="staff"<?= $roleFilter === 'staff' ? ' selected' : '' ?>>Staff</option>
                                 </select>
                             </label>
                             <label for="activity-type-filter">

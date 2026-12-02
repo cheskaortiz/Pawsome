@@ -942,11 +942,12 @@ h3 {
 .popular-picks {
     position: relative;
     overflow: hidden;
+    padding-block: 74px;
     background: var(--color-page-cream);
 }
 
 .popular-picks .container {
-    width: min(1120px, calc(100% - 48px));
+    width: min(1040px, calc(100% - 48px));
 }
 
 .popular-picks-anchor {
@@ -957,13 +958,13 @@ h3 {
 }
 
 .popular-picks-heading {
-    margin: 0 auto 38px;
+    margin: 0 auto 30px;
     text-align: center;
 }
 
 .popular-picks-eyebrow {
     color: var(--color-primary-blue);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: .14em;
     text-transform: uppercase;
@@ -973,7 +974,7 @@ h3 {
     margin: 12px 0 0;
     color: var(--color-ink);
     font-family: var(--font-heading);
-    font-size: clamp(34px, 3.2vw, 40px);
+    font-size: clamp(32px, 3vw, 36px);
     font-weight: 700;
     letter-spacing: -1.5px;
     line-height: 1.12;
@@ -986,7 +987,7 @@ h3 {
 .popular-picks-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px;
+    gap: 16px;
 }
 
 .popular-pick-card {
@@ -995,7 +996,7 @@ h3 {
     flex-direction: column;
     overflow: hidden;
     border: 1px solid rgba(var(--color-ink-rgb), .04);
-    border-radius: 30px;
+    border-radius: 24px;
     background: var(--color-white);
     box-shadow: var(--shadow-soft);
     transition: transform .22s ease, box-shadow .22s ease;
@@ -1013,7 +1014,7 @@ h3 {
 .popular-pick-visual {
     position: relative;
     display: grid;
-    min-height: 160px;
+    min-height: 140px;
     place-items: center;
 }
 
@@ -1035,31 +1036,31 @@ h3 {
 
 .popular-pick-badge {
     position: absolute;
-    top: 16px;
-    left: 16px;
-    padding: 4px 13px;
+    top: 14px;
+    left: 14px;
+    padding: 3px 11px;
     border-radius: var(--radius-pill);
     color: var(--color-white);
     background: var(--color-ink);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 800;
     line-height: 1.6;
 }
 
 .popular-pick-icon {
     display: grid;
-    width: 84px;
-    height: 84px;
+    width: 72px;
+    height: 72px;
     place-items: center;
     transform: rotate(-5deg);
-    border-radius: 26px;
+    border-radius: 22px;
     color: var(--color-white);
     background: var(--color-primary-blue);
 }
 
 .popular-pick-icon svg {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     transform: rotate(5deg);
     fill: none;
     stroke: currentColor;
@@ -1085,14 +1086,14 @@ h3 {
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: 18px;
+    padding: 16px;
 }
 
 .popular-pick-body h3 {
     margin: 0 0 2px;
     color: var(--color-ink);
     font-family: var(--font-heading);
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: -.35px;
     line-height: 1.2;
@@ -1101,7 +1102,7 @@ h3 {
 .popular-pick-duration {
     margin: 0;
     color: var(--ink-soft);
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .popular-pick-footer {
@@ -1110,14 +1111,14 @@ h3 {
     justify-content: space-between;
     gap: 8px;
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: 10px;
 }
 
 .popular-pick-price {
     margin: 0;
     color: var(--color-primary-blue);
     font-family: var(--font-heading);
-    font-size: 21px;
+    font-size: 19px;
     font-weight: 700;
     line-height: 1;
     white-space: nowrap;
@@ -1125,7 +1126,7 @@ h3 {
 
 .popular-pick-book {
     display: inline-flex;
-    min-height: 40px;
+    min-height: 38px;
     align-items: center;
     justify-content: center;
     gap: 8px;
@@ -1133,7 +1134,7 @@ h3 {
     border-radius: var(--radius-button);
     color: var(--color-ink);
     background: var(--color-sunny-yellow);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
     transition: background .2s ease, transform .2s ease;
 }
@@ -1359,62 +1360,33 @@ h3 {
 }
 
 .cta-section {
-    padding-block: 12px 92px;
+    padding-block: 0 58px;
     background: var(--color-page-cream);
 }
 
 .cta-card {
     position: relative;
-    display: flex;
-    min-height: 330px;
-    align-items: center;
+    display: grid;
+    min-height: 390px;
+    place-items: center;
     overflow: hidden;
-    padding: 54px 70px;
-    border-radius: var(--radius-card);
-    color: var(--color-white);
-    background: var(--color-primary-blue);
-    box-shadow: var(--shadow-soft);
-}
-
-.cta-card::before,
-.cta-card::after {
-    position: absolute;
-    border: 1px solid rgba(255, 255, 255, .18);
-    border-radius: 50%;
-    content: "";
-}
-
-.cta-card::before {
-    top: -158px;
-    right: 105px;
-    width: 390px;
-    height: 390px;
-}
-
-.cta-card::after {
-    top: -106px;
-    right: 157px;
-    width: 290px;
-    height: 290px;
+    padding: 42px 24px;
 }
 
 .cta-copy {
     position: relative;
     z-index: 2;
-    max-width: 575px;
-}
-
-.eyebrow-light {
-    color: var(--color-sunny-yellow);
+    width: min(100%, 760px);
+    text-align: center;
 }
 
 .cta-copy h2 {
-    color: var(--color-white);
-    margin: 12px 0 9px;
-    font-size: clamp(34px, 4vw, 44px);
+    margin: 12px 0 17px;
+    color: var(--color-ink);
+    font-size: clamp(36px, 4vw, 47px);
     font-weight: 700;
-    letter-spacing: -1.2px;
-    line-height: 1.12;
+    letter-spacing: -1.5px;
+    line-height: .98;
 }
 
 .cta-copy h2 span {
@@ -1422,68 +1394,91 @@ h3 {
 }
 
 .cta-copy p {
-    max-width: 440px;
-    margin-bottom: 22px;
-    color: var(--color-white);
-    opacity: .88;
-    font-size: 13px;
-    line-height: 1.75;
+    max-width: 680px;
+    margin: 0 auto 30px;
+    color: var(--color-text-body);
+    font-size: 14px;
+    line-height: 1.8;
 }
 
 .cta-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 19px;
+    justify-content: center;
+    gap: 22px;
+}
+
+.cta-actions .button-accent {
+    border-radius: 16px;
+    box-shadow: none;
 }
 
 .cta-login-link {
-    color: var(--color-white);
-    font-size: 11px;
-    font-weight: 600;
+    color: var(--color-ink);
+    font-size: 13px;
+    font-weight: 700;
     text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, .55);
     text-underline-offset: 3px;
 }
 
 .cta-login-link:hover {
-    color: var(--color-sunny-yellow);
+    color: var(--color-primary-blue);
 }
 
-.cta-paw-art {
+.cta-paw {
     position: absolute;
-    right: 7%;
-    bottom: -38px;
-    display: grid;
-    width: 265px;
-    height: 265px;
-    place-items: center;
-    border: 1px solid rgba(255, 255, 255, .2);
-    border-radius: 50%;
-    color: rgba(255, 201, 60, .45);
-    transform: rotate(-14deg);
+    display: block;
+    width: 76px;
+    height: 76px;
+    opacity: .72;
 }
 
-.cta-paw-art svg {
-    width: 190px;
+.cta-paw svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
 }
 
-.cta-decoration {
-    position: absolute;
-    color: rgba(255, 255, 255, .42);
+.cta-paw--blue {
+    color: var(--color-tint-blue);
 }
 
-.cta-decoration-one {
-    top: 53px;
-    right: 42%;
-    font-size: 21px;
+.cta-paw--mint {
+    color: var(--color-tint-mint);
 }
 
-.cta-decoration-two {
-    right: 7%;
-    bottom: 45px;
-    color: var(--color-sunny-yellow);
-    font-size: 32px;
+.cta-paw--yellow {
+    color: var(--color-tint-yellow);
+}
+
+.cta-paw--top-left {
+    top: 18%;
+    left: 1%;
+    transform: rotate(-15deg);
+}
+
+.cta-paw--top-right {
+    top: 13%;
+    right: 1%;
+    transform: rotate(15deg);
+}
+
+.cta-paw--bottom-left {
+    bottom: 12%;
+    left: 12%;
+    width: 54px;
+    height: 54px;
+    transform: rotate(12deg);
+}
+
+.cta-paw--bottom-right {
+    right: 12%;
+    bottom: 12%;
+    width: 54px;
+    height: 54px;
+    transform: rotate(-12deg);
 }
 
 .site-footer {
@@ -1616,15 +1611,6 @@ h3 {
 
     .service-card p {
         min-height: auto;
-    }
-
-    .cta-card {
-        padding-inline: 48px;
-    }
-
-    .cta-paw-art {
-        right: 2%;
-        opacity: .9;
     }
 
     .contact-grid {
@@ -1849,8 +1835,12 @@ h3 {
         width: min(100% - 36px, 480px);
     }
 
+    .popular-picks {
+        padding-block: 56px;
+    }
+
     .popular-picks-heading {
-        margin-bottom: 31px;
+        margin-bottom: 25px;
     }
 
     .popular-picks-grid {
@@ -1858,18 +1848,18 @@ h3 {
     }
 
     .popular-pick-visual {
-        min-height: 160px;
+        min-height: 132px;
     }
 
     .popular-pick-icon {
-        width: 80px;
-        height: 80px;
-        border-radius: 26px;
+        width: 66px;
+        height: 66px;
+        border-radius: 21px;
     }
 
     .popular-pick-icon svg {
-        width: 35px;
-        height: 35px;
+        width: 30px;
+        height: 30px;
     }
 
     .popular-pick-badge {
@@ -1880,31 +1870,31 @@ h3 {
     }
 
     .popular-pick-body {
-        padding: 17px 15px 15px;
+        padding: 14px 13px 13px;
     }
 
     .popular-pick-body h3 {
-        font-size: 17px;
+        font-size: 15px;
     }
 
     .popular-pick-duration {
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .popular-pick-footer {
         gap: 4px;
-        padding-top: 13px;
+        padding-top: 10px;
     }
 
     .popular-pick-price {
-        font-size: 20px;
+        font-size: 18px;
     }
 
     .popular-pick-book {
-        min-height: 39px;
+        min-height: 36px;
         gap: 5px;
-        padding-inline: 12px;
-        font-size: 12px;
+        padding-inline: 10px;
+        font-size: 11px;
     }
 
     .benefits .section-heading {
@@ -1971,43 +1961,57 @@ h3 {
     }
 
     .cta-section {
-        padding-block: 0 63px;
+        padding-block: 0 42px;
     }
 
     .cta-card {
-        min-height: 330px;
-        padding: 39px 24px;
-        border-radius: var(--radius-card);
+        min-height: 360px;
+        padding: 42px 14px;
     }
 
     .cta-copy {
-        max-width: 100%;
+        width: 100%;
     }
 
     .cta-copy h2 {
-        font-size: 34px;
+        font-size: 36px;
+        letter-spacing: -1px;
     }
 
     .cta-copy p {
-        max-width: 310px;
-        font-size: 11px;
+        max-width: 370px;
+        font-size: 12px;
     }
 
     .cta-actions {
-        align-items: flex-start;
         flex-direction: column;
-        gap: 13px;
+        gap: 16px;
     }
 
-    .cta-paw-art {
-        right: -110px;
-        bottom: -95px;
-        opacity: .65;
+    .cta-paw {
+        width: 52px;
+        height: 52px;
+        opacity: .55;
     }
 
-    .cta-decoration-one {
-        top: 25px;
-        right: 12%;
+    .cta-paw--top-left {
+        top: 6%;
+        left: 0;
+    }
+
+    .cta-paw--top-right {
+        top: 6%;
+        right: 0;
+    }
+
+    .cta-paw--bottom-left {
+        bottom: 3%;
+        left: 4%;
+    }
+
+    .cta-paw--bottom-right {
+        right: 4%;
+        bottom: 3%;
     }
 
     .footer-main {

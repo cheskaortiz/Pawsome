@@ -9,7 +9,7 @@ function activity_log_record(
     string $description,
     array $details = []
 ): void {
-    if (!in_array($role, ['admin', 'customer'], true)) {
+    if (!in_array($role, ['admin', 'customer', 'staff'], true)) {
         throw new InvalidArgumentException('Activity log role is invalid.');
     }
 

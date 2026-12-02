@@ -13,6 +13,7 @@ node_modules/
 !database/appointment_management_workflow.sql
 !database/add_appointment_pickup_schedule.sql
 !database/add_appointment_price_snapshot.sql
+!database/add_staff_portal_support.sql
 !database/create_reviews_table.sql
 !database/add_review_moderation_status.sql
 

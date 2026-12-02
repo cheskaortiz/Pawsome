@@ -111,7 +111,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $bio = $staffFormValues['bio'] === '' ? null : $staffFormValues['bio'];
                 $newPhotoPath = $upload['filename'] ?? $staff['profile_photo_path'];
 
+                $transactionStarted = false;
                 try {
+                    $conn->begin_transaction();
+                    $transactionStarted = true;
                     $statement = $conn->prepare(
                         'UPDATE staff
                          SET first_name = ?, last_name = ?, position = ?, contact_number = ?,
@@ -136,6 +139,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $statement->execute();
                     $statement->close();
 
+                    if ($staff['user_id'] !== null) {
+                        $staffUserId = (int) $staff['user_id'];
+                        $statement = $conn->prepare(
+                            "SELECT user_id
+                             FROM users
+                             WHERE user_id = ? AND role = 'staff'
+                             FOR UPDATE"
+                        );
+                        $statement->bind_param('i', $staffUserId);
+                        $statement->execute();
+                        $linkedUser = $statement->get_result()->fetch_assoc();
+                        $statement->close();
+                        if (!$linkedUser) {
+                            throw new mysqli_sql_exception('The linked staff account could not be found.');
+                        }
+                        $statement = $conn->prepare(
+                            'UPDATE users
+                             SET first_name = ?, last_name = ?, email = ?, phone = ?
+                             WHERE user_id = ? AND role = \'staff\''
+                        );
+                        $statement->bind_param(
+                            'ssssi',
+                            $staffFormValues['first_name'],
+                            $staffFormValues['last_name'],
+                            $email,
+                            $contactNumber,
+                            $staffUserId
+                        );
+                        $statement->execute();
+                        $statement->close();
+                    }
+
+                    $conn->commit();
+                    $transactionStarted = false;
                     if (
                         $upload['filename'] !== null
                         && !empty($staff['profile_photo_path'])
@@ -146,6 +183,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     header('Location: staff-details.php?id=' . $staffId . '&updated=1', true, 303);
                     exit;
                 } catch (mysqli_sql_exception $exception) {
+                    if ($transactionStarted) {
+                        $conn->rollback();
+                    }
                     error_log('Pawsome admin staff update failed: ' . $exception->getMessage());
                     if ($upload['filename'] !== null && !staff_remove_profile_photo($upload['filename'])) {
                         error_log('Pawsome admin staff photo cleanup failed after update error.');

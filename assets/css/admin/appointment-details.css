@@ -383,6 +383,43 @@
     justify-self: start;
 }
 
+.admin-appointment-assignment-form {
+    display: grid;
+    justify-items: start;
+    gap: 9px;
+    padding: 13px 18px 16px;
+}
+
+.admin-appointment-assignment-form label {
+    color: #59646c;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.admin-appointment-assignment-form select {
+    width: min(100%, 420px);
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #dfe5e7;
+    border-radius: 9px;
+    color: #46535a;
+    background: #fff;
+    font: inherit;
+    font-size: 12px;
+}
+
+.admin-appointment-assignment-form select:focus {
+    border-color: #8db9d6;
+    outline: 3px solid rgba(89, 153, 195, .18);
+}
+
+.admin-appointment-assignment-hint {
+    margin: 0;
+    color: #77828a;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
 .admin-appointment-detail-actions {
     display: flex;
     flex-wrap: wrap;

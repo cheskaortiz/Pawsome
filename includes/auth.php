@@ -35,6 +35,8 @@ function auth_redirect_logged_in(): void
             $destination = '/admin/dashboard.php';
         } elseif ($role === 'customer') {
             $destination = '/customer/dashboard.php';
+        } elseif ($role === 'staff') {
+            $destination = '/staff/dashboard.php';
         } else {
             $destination = '/index.php';
         }
@@ -56,9 +58,11 @@ function auth_require_login(): void
     try {
         $userId = (int) $_SESSION['user_id'];
         $statement = $conn->prepare(
-            'SELECT first_name, last_name, username, role, account_status, auth_version
-             FROM users
-             WHERE user_id = ?
+            'SELECT u.first_name, u.last_name, u.username, u.role, u.account_status, u.auth_version,
+                    s.staff_id, s.employment_status AS staff_employment_status
+             FROM users AS u
+             LEFT JOIN staff AS s ON s.user_id = u.user_id
+             WHERE u.user_id = ?
              LIMIT 1'
         );
         $statement->bind_param('i', $userId);
@@ -74,7 +78,11 @@ function auth_require_login(): void
     if (
         !$user
         || $user['account_status'] !== 'Active'
-        || !in_array($user['role'], ['admin', 'customer'], true)
+        || !in_array($user['role'], ['admin', 'customer', 'staff'], true)
+        || (
+            $user['role'] === 'staff'
+            && (empty($user['staff_id']) || $user['staff_employment_status'] !== 'Active')
+        )
         || (int) ($user['auth_version'] ?? 0) !== (int) ($_SESSION['auth_version'] ?? 0)
     ) {
         $_SESSION = [];
@@ -98,6 +106,11 @@ function auth_require_login(): void
     $_SESSION['username'] = $user['username'];
     $_SESSION['role'] = $user['role'];
     $_SESSION['auth_version'] = (int) $user['auth_version'];
+    if ($user['role'] === 'staff') {
+        $_SESSION['staff_id'] = (int) $user['staff_id'];
+    } else {
+        unset($_SESSION['staff_id']);
+    }
 }
 
 function auth_require_customer(): void
@@ -117,6 +130,16 @@ function auth_require_admin(): void
     if (($_SESSION['role'] ?? null) !== 'admin') {
         http_response_code(403);
         exit('This section is available to admin accounts only.');
+    }
+}
+
+function auth_require_staff(): void
+{
+    auth_require_login();
+
+    if (($_SESSION['role'] ?? null) !== 'staff' || (int) ($_SESSION['staff_id'] ?? 0) < 1) {
+        http_response_code(403);
+        exit('This section is available to staff accounts only.');
     }
 }
 

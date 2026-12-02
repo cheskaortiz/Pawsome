@@ -346,6 +346,10 @@
     min-width: 0;
 }
 
+.admin-account-form-grid label[hidden] {
+    display: none;
+}
+
 .admin-account-form-grid label > span small {
     color: #90969a;
     font-size: 9px;

@@ -303,28 +303,29 @@ $serviceSearchQuery = trim($serviceSearchQuery);
             </div>
         </section>
 
-        <section class="cta-section">
+        <section class="cta-section" aria-labelledby="goodbye-title">
             <div class="container">
                 <div class="cta-card">
-                    <span class="cta-decoration cta-decoration-one" aria-hidden="true">✦</span>
-                    <span class="cta-decoration cta-decoration-two" aria-hidden="true">✧</span>
+                    <span class="cta-paw cta-paw--blue cta-paw--top-left" aria-hidden="true">
+                        <svg viewBox="0 0 32 32"><ellipse cx="7" cy="8" rx="3" ry="4"/><ellipse cx="14" cy="5" rx="3" ry="4"/><ellipse cx="21" cy="7" rx="3" ry="4"/><ellipse cx="27" cy="12" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                    </span>
+                    <span class="cta-paw cta-paw--mint cta-paw--top-right" aria-hidden="true">
+                        <svg viewBox="0 0 32 32"><ellipse cx="7" cy="8" rx="3" ry="4"/><ellipse cx="14" cy="5" rx="3" ry="4"/><ellipse cx="21" cy="7" rx="3" ry="4"/><ellipse cx="27" cy="12" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                    </span>
+                    <span class="cta-paw cta-paw--yellow cta-paw--bottom-left" aria-hidden="true">
+                        <svg viewBox="0 0 32 32"><ellipse cx="7" cy="8" rx="3" ry="4"/><ellipse cx="14" cy="5" rx="3" ry="4"/><ellipse cx="21" cy="7" rx="3" ry="4"/><ellipse cx="27" cy="12" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                    </span>
+                    <span class="cta-paw cta-paw--yellow cta-paw--bottom-right" aria-hidden="true">
+                        <svg viewBox="0 0 32 32"><ellipse cx="7" cy="8" rx="3" ry="4"/><ellipse cx="14" cy="5" rx="3" ry="4"/><ellipse cx="21" cy="7" rx="3" ry="4"/><ellipse cx="27" cy="12" rx="2.5" ry="3.5"/><path d="M16 13c-4.7 0-9 4.1-9 8.2 0 3 2.4 4.8 5.2 3.2 2.2-1.3 5.4-1.3 7.6 0 2.8 1.6 5.2-.2 5.2-3.2 0-4.1-4.3-8.2-9-8.2Z"/></svg>
+                    </span>
                     <div class="cta-copy">
-                        <span class="eyebrow eyebrow-light">Their next fresh-and-fluffy day awaits</span>
-                        <h2>Ready for a little<br>more <span>tail-wagging?</span></h2>
-                        <p>Create your Pawsome account and make your pet's next grooming day easy to plan.</p>
+                        <span class="contact-eyebrow">See you soon</span>
+                        <h2 id="goodbye-title">Thanks for <span>stopping<br>by!</span></h2>
+                        <p>Every pet gets patient hands, gentle care, and a little extra love.<br>We can't wait to meet yours.</p>
                         <div class="cta-actions">
                             <a class="button button-accent" href="customer/register.php">Join Pawsome <span aria-hidden="true">→</span></a>
                             <a class="cta-login-link" href="customer/login.php">Already have an account? Log in</a>
                         </div>
-                    </div>
-                    <div class="cta-paw-art" aria-hidden="true">
-                        <svg viewBox="0 0 180 170">
-                            <ellipse cx="90" cy="119" rx="42" ry="31" fill="currentColor"/>
-                            <ellipse cx="43" cy="76" rx="18" ry="24" transform="rotate(-25 43 76)" fill="currentColor"/>
-                            <ellipse cx="78" cy="48" rx="18" ry="25" transform="rotate(-8 78 48)" fill="currentColor"/>
-                            <ellipse cx="113" cy="48" rx="18" ry="25" transform="rotate(8 113 48)" fill="currentColor"/>
-                            <ellipse cx="146" cy="76" rx="18" ry="24" transform="rotate(25 146 76)" fill="currentColor"/>
-                        </svg>
                     </div>
                 </div>
             </div>
@@ -350,15 +351,16 @@ $serviceSearchQuery = trim($serviceSearchQuery);
             </div>
             <div class="footer-links">
                 <h2>Explore</h2>
-                <a href="index.php">Home</a>
-                <a href="#services">Services</a>
-                <a href="#about">About us</a>
+                <a href="index.php#home">Home</a>
+                <a href="#services">About Us</a>
+                <a href="#popular-picks">Services</a>
+                <a href="#prices">Prices</a>
             </div>
             <div class="footer-links">
                 <h2>Your Pawsome</h2>
-                <a href="customer/login.php">Login</a>
+                <a href="customer/login.php">Log In</a>
                 <a href="customer/register.php">Register</a>
-                <a href="customer/appointments.php">Book an appointment</a>
+                <a href="#booking">Booking</a>
             </div>
         </div>
         <div class="container footer-bottom">

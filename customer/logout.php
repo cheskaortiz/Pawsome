@@ -20,7 +20,7 @@ if (!auth_csrf_is_valid($_POST['csrf_token'] ?? null)) {
 $role = $_SESSION['role'] ?? '';
 $firstName = $_SESSION['first_name'] ?? '';
 $lastName = $_SESSION['last_name'] ?? '';
-if (in_array($role, ['admin', 'customer'], true) && is_string($firstName) && is_string($lastName)) {
+if (in_array($role, ['admin', 'customer', 'staff'], true) && is_string($firstName) && is_string($lastName)) {
     $userName = trim($firstName . ' ' . $lastName);
     if ($userName === '') {
         $userName = 'Unknown user';

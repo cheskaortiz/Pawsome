@@ -26,9 +26,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } else {
         try {
             $statement = $conn->prepare(
-                'SELECT user_id, first_name, last_name, username, password, role, account_status, auth_version
-                 FROM users
-                 WHERE username = ? OR email = ?
+                'SELECT u.user_id, u.first_name, u.last_name, u.username, u.password, u.role,
+                        u.account_status, u.auth_version, s.staff_id, s.employment_status AS staff_employment_status
+                 FROM users AS u
+                 LEFT JOIN staff AS s ON s.user_id = u.user_id
+                 WHERE u.username = ? OR u.email = ?
                  LIMIT 1'
             );
             $statement->bind_param('ss', $identity, $identity);
@@ -39,8 +41,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($user && password_verify($password, $user['password'])) {
                 if ($user['account_status'] !== 'Active') {
                     $error = 'The username/email or password you entered is incorrect.';
-                } elseif (!in_array($user['role'], ['admin', 'customer'], true)) {
+                } elseif (!in_array($user['role'], ['admin', 'customer', 'staff'], true)) {
                     $error = 'The username/email or password you entered is incorrect.';
+                } elseif ($user['role'] === 'staff' && empty($user['staff_id'])) {
+                    $error = 'This staff account is not linked to a staff profile. Please contact an administrator.';
+                } elseif ($user['role'] === 'staff' && $user['staff_employment_status'] !== 'Active') {
+                    $error = 'Your staff profile is inactive. Please contact an administrator.';
                 } else {
                     activity_log_record(
                         $conn,
@@ -57,10 +63,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['username'] = $user['username'];
                     $_SESSION['role'] = $user['role'];
                     $_SESSION['auth_version'] = (int) $user['auth_version'];
+                    if ($user['role'] === 'staff') {
+                        $_SESSION['staff_id'] = (int) $user['staff_id'];
+                    }
 
-                    $destination = $user['role'] === 'admin'
-                        ? '/admin/dashboard.php'
-                        : '/customer/dashboard.php';
+                    $destinations = [
+                        'admin' => '/admin/dashboard.php',
+                        'customer' => '/customer/dashboard.php',
+                        'staff' => '/staff/dashboard.php',
+                    ];
+                    $destination = $destinations[$user['role']];
                     header('Location: ' . PAWSOME_BASE_PATH . $destination, true, 303);
                     exit;
                 }

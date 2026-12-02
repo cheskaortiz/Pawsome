@@ -7,7 +7,8 @@ require_once __DIR__ . '/../includes/activity_log.php';
 $adminFirstName = (string) ($_SESSION['first_name'] ?? 'admin');
 $activeAdminPage = 'user-accounts';
 $csrfToken = auth_csrf_token();
-$allowedRoles = ['admin', 'customer'];
+$allowedRoles = ['admin', 'customer', 'staff'];
+$editableRoles = ['admin', 'customer', 'staff'];
 $allowedStatuses = ['Active', 'Inactive'];
 $accountFormValues = [
     'first_name' => '',
@@ -17,6 +18,8 @@ $accountFormValues = [
     'phone' => '',
     'role' => 'customer',
 ];
+$staffProfileId = 0;
+$staffPosition = '';
 $formMode = 'create';
 $editingAccountId = 0;
 $openAccountDialog = false;
@@ -43,9 +46,11 @@ $lockActiveAdmins = static function () use ($conn): array {
 };
 $lockAccount = static function (int $accountId) use ($conn): ?array {
     $statement = $conn->prepare(
-        'SELECT user_id, first_name, last_name, email, username, phone, role, account_status
-         FROM users
-         WHERE user_id = ?
+        'SELECT u.user_id, u.first_name, u.last_name, u.email, u.username, u.phone,
+                u.role, u.account_status, s.staff_id
+         FROM users AS u
+         LEFT JOIN staff AS s ON s.user_id = u.user_id
+         WHERE u.user_id = ?
          FOR UPDATE'
     );
     $statement->bind_param('i', $accountId);
@@ -76,6 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($accountFormValues as $key => $defaultValue) {
             $accountFormValues[$key] = $postString($key);
         }
+        $staffProfileId = filter_var(
+            $postString('staff_id'),
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 0;
+        $staffPosition = $postString('staff_position');
         if (!in_array($accountFormValues['role'], $allowedRoles, true)) {
             $accountFormValues['role'] = 'customer';
         }
@@ -107,6 +118,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pageError = 'Choose a valid account to edit.';
         } elseif ($action === 'update' && $editingAccountId === $actorId && $accountFormValues['role'] !== 'admin') {
             $pageError = 'You cannot change your own administrator role.';
+        } elseif ($action === 'create' && $accountFormValues['role'] === 'staff' && $staffProfileId < 1) {
+            $pageError = 'Choose an active staff profile for this staff account.';
         } else {
             $transactionStarted = false;
             try {
@@ -115,106 +128,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $phone = $accountFormValues['phone'] === '' ? null : $accountFormValues['phone'];
                     $conn->begin_transaction();
                     $transactionStarted = true;
-                    $statement = $conn->prepare(
-                        'INSERT INTO users (first_name, last_name, email, username, password, phone, role)
-                         VALUES (?, ?, ?, ?, ?, ?, ?)'
-                    );
-                    $statement->bind_param(
-                        'sssssss',
-                        $accountFormValues['first_name'],
-                        $accountFormValues['last_name'],
-                        $email,
-                        $accountFormValues['username'],
-                        $passwordHash,
-                        $phone,
-                        $accountFormValues['role']
-                    );
-                    $statement->execute();
-                    $targetId = (int) $conn->insert_id;
-                    $statement->close();
-                    activity_log_current_user(
-                        $conn,
-                        'account.created',
-                        'Created account for ' . trim($accountFormValues['first_name'] . ' ' . $accountFormValues['last_name']) . '.',
-                        [
-                            'account_id' => $targetId,
-                            'account_name' => trim($accountFormValues['first_name'] . ' ' . $accountFormValues['last_name']),
-                            'role' => $accountFormValues['role'],
-                        ]
-                    );
-                    $conn->commit();
-                    $transactionStarted = false;
-                    $redirectWithNotice('The account was created.');
-                }
-
-                try {
-                    $conn->begin_transaction();
-                    $transactionStarted = true;
-                    $activeAdminIds = $lockActiveAdmins();
-                    $target = $lockAccount($editingAccountId);
-
-                    if ($target === null) {
-                        $pageError = 'That account could not be found.';
-                    } elseif (
-                        $target['role'] === 'admin'
-                        && $target['account_status'] === 'Active'
-                        && $accountFormValues['role'] !== 'admin'
-                        && count($activeAdminIds) <= 1
-                    ) {
-                        $pageError = 'The last active admin cannot be demoted.';
-                    } else {
-                        $phone = $accountFormValues['phone'] === '' ? null : $accountFormValues['phone'];
-                        $roleChanged = $target['role'] !== $accountFormValues['role'];
-                        $updateSql = $roleChanged
-                            ? 'UPDATE users
-                               SET first_name = ?, last_name = ?, email = ?, username = ?, phone = ?,
-                                   role = ?, auth_version = auth_version + 1
-                               WHERE user_id = ?'
-                            : 'UPDATE users
-                               SET first_name = ?, last_name = ?, email = ?, username = ?, phone = ?, role = ?
-                               WHERE user_id = ?';
-                        $statement = $conn->prepare($updateSql);
-                        $statement->bind_param(
-                            'ssssssi',
-                            $accountFormValues['first_name'],
-                            $accountFormValues['last_name'],
-                            $email,
-                            $accountFormValues['username'],
-                            $phone,
-                            $accountFormValues['role'],
-                            $editingAccountId
+                    $staffProfile = null;
+                    if ($accountFormValues['role'] === 'staff') {
+                        $statement = $conn->prepare(
+                            'SELECT staff_id, first_name, last_name, email, contact_number,
+                                    employment_status, user_id
+                             FROM staff
+                             WHERE staff_id = ?
+                             FOR UPDATE'
                         );
+                        $statement->bind_param('i', $staffProfileId);
                         $statement->execute();
+                        $staffProfile = $statement->get_result()->fetch_assoc();
                         $statement->close();
-
-                        $changedFields = [];
-                        foreach (['first_name', 'last_name', 'email', 'username'] as $field) {
-                            if ((string) $target[$field] !== (string) $accountFormValues[$field]) {
-                                $changedFields[] = $field;
-                            }
-                        }
-                        if ((string) ($target['phone'] ?? '') !== (string) ($phone ?? '')) {
-                            $changedFields[] = 'phone';
-                        }
-                        if ($roleChanged) {
-                            $changedFields[] = 'role';
-                        }
-                        if ($changedFields !== []) {
-                            $targetName = trim((string) $accountFormValues['first_name'] . ' ' . (string) $accountFormValues['last_name']);
-                            $actionType = $roleChanged ? 'account.role_changed' : 'account.updated';
-                            $description = $roleChanged
-                                ? 'Changed the role for account #' . $editingAccountId . ' from ' . $target['role'] . ' to ' . $accountFormValues['role'] . '.'
-                                : 'Updated account details for ' . $targetName . '.';
-                            $activityDetails = [
-                                'account_id' => (int) $editingAccountId,
-                                'account_name' => $targetName,
-                                'changed_fields' => $changedFields,
-                            ];
-                            if ($roleChanged) {
-                                $activityDetails['from_role'] = (string) $target['role'];
-                                $activityDetails['to_role'] = $accountFormValues['role'];
-                            }
-                            activity_log_current_user($conn, $actionType, $description, $activityDetails);
+                        if (
+                            !$staffProfile
+                            || $staffProfile['employment_status'] !== 'Active'
+                            || $staffProfile['user_id'] !== null
+                            || (string) $staffProfile['first_name'] !== $accountFormValues['first_name']
+                            || (string) $staffProfile['last_name'] !== $accountFormValues['last_name']
+                            || strcasecmp((string) $staffProfile['email'], $email) !== 0
+                            || (string) ($staffProfile['contact_number'] ?? '') !== (string) ($phone ?? '')
+                        ) {
+                            $pageError = 'The selected staff profile changed. Reload the page and choose an available profile.';
                         }
                     }
 
@@ -222,23 +158,292 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $conn->rollback();
                         $transactionStarted = false;
                     } else {
+                        $statement = $conn->prepare(
+                            'INSERT INTO users (first_name, last_name, email, username, password, phone, role)
+                             VALUES (?, ?, ?, ?, ?, ?, ?)'
+                        );
+                        $statement->bind_param(
+                            'sssssss',
+                            $accountFormValues['first_name'],
+                            $accountFormValues['last_name'],
+                            $email,
+                            $accountFormValues['username'],
+                            $passwordHash,
+                            $phone,
+                            $accountFormValues['role']
+                        );
+                        $statement->execute();
+                        $targetId = (int) $conn->insert_id;
+                        $statement->close();
+                        if ($accountFormValues['role'] === 'staff') {
+                            $statement = $conn->prepare(
+                                'UPDATE staff SET user_id = ? WHERE staff_id = ? AND user_id IS NULL'
+                            );
+                            $statement->bind_param('ii', $targetId, $staffProfileId);
+                            $statement->execute();
+                            $linked = $statement->affected_rows;
+                            $statement->close();
+                            if ($linked !== 1) {
+                                throw new mysqli_sql_exception('The staff profile could not be linked to its account.');
+                            }
+                        }
+                        activity_log_current_user(
+                            $conn,
+                            'account.created',
+                            'Created account for ' . trim($accountFormValues['first_name'] . ' ' . $accountFormValues['last_name']) . '.',
+                            [
+                                'account_id' => $targetId,
+                                'account_name' => trim($accountFormValues['first_name'] . ' ' . $accountFormValues['last_name']),
+                                'role' => $accountFormValues['role'],
+                            ]
+                        );
                         $conn->commit();
                         $transactionStarted = false;
-                        $redirectWithNotice('The account was updated.');
+                        $redirectWithNotice('The account was created.');
                     }
-                } catch (mysqli_sql_exception $exception) {
-                    if ($transactionStarted) {
-                        $conn->rollback();
-                        $transactionStarted = false;
+                }
+
+                if ($action === 'update') {
+                    try {
+                        $conn->begin_transaction();
+                        $transactionStarted = true;
+                        $activeAdminIds = $lockActiveAdmins();
+                        $target = $lockAccount($editingAccountId);
+
+                        if ($target === null) {
+                            $pageError = 'That account could not be found.';
+                        } elseif (
+                            $accountFormValues['role'] === 'staff'
+                            && $target['role'] !== 'staff'
+                            && $target['account_status'] !== 'Active'
+                        ) {
+                            $pageError = 'Activate this account before changing its role to Staff.';
+                        } elseif (
+                            $target['role'] === 'admin'
+                            && $target['account_status'] === 'Active'
+                            && $accountFormValues['role'] !== 'admin'
+                            && count($activeAdminIds) <= 1
+                        ) {
+                            $pageError = 'The last active admin cannot be demoted.';
+                        } else {
+                            $phone = $accountFormValues['phone'] === '' ? null : $accountFormValues['phone'];
+                            $roleChanged = $target['role'] !== $accountFormValues['role'];
+                            $targetStaffId = (int) ($target['staff_id'] ?? 0);
+                            $staffProfileAction = null;
+
+                            if ($accountFormValues['role'] === 'staff') {
+                                if ($targetStaffId > 0) {
+                                    $statement = $conn->prepare(
+                                        'SELECT staff_id, employment_status
+                                         FROM staff
+                                         WHERE staff_id = ? AND user_id = ?
+                                         FOR UPDATE'
+                                    );
+                                    $statement->bind_param('ii', $targetStaffId, $editingAccountId);
+                                    $statement->execute();
+                                    $linkedProfile = $statement->get_result()->fetch_assoc();
+                                    $statement->close();
+                                    if (!$linkedProfile) {
+                                        $pageError = 'The linked staff profile could not be verified.';
+                                    } elseif (
+                                        $target['role'] !== 'staff'
+                                        && $linkedProfile['employment_status'] !== 'Active'
+                                    ) {
+                                        $pageError = 'Activate the linked staff profile before changing this account to Staff.';
+                                    }
+                                } else {
+                                    $statement = $conn->prepare(
+                                        'SELECT staff_id, first_name, last_name, email, contact_number,
+                                                employment_status, user_id
+                                         FROM staff
+                                         WHERE email = ?
+                                         FOR UPDATE'
+                                    );
+                                    $statement->bind_param('s', $email);
+                                    $statement->execute();
+                                    $matchingEmailProfiles = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+                                    $statement->close();
+
+                                    if (count($matchingEmailProfiles) > 1) {
+                                        $pageError = 'More than one staff profile uses this email. Resolve the duplicate profiles before changing this role.';
+                                    } elseif ($matchingEmailProfiles) {
+                                        $profile = $matchingEmailProfiles[0];
+                                        if ($profile['user_id'] !== null) {
+                                            $pageError = 'The staff profile using this email is already linked to another account.';
+                                        } elseif (
+                                            (string) $profile['first_name'] !== $accountFormValues['first_name']
+                                            || (string) $profile['last_name'] !== $accountFormValues['last_name']
+                                            || strcasecmp((string) $profile['email'], $email) !== 0
+                                            || (string) ($profile['contact_number'] ?? '') !== (string) ($phone ?? '')
+                                        ) {
+                                            $pageError = 'The unlinked staff profile details do not match this account. Update the profile details before changing this role.';
+                                        } elseif ($profile['employment_status'] !== 'Active') {
+                                            $pageError = 'Activate the matching staff profile before changing this account to Staff.';
+                                        } else {
+                                            $targetStaffId = (int) $profile['staff_id'];
+                                            $statement = $conn->prepare(
+                                                "UPDATE staff
+                                                 SET user_id = ?
+                                                 WHERE staff_id = ? AND user_id IS NULL
+                                                   AND employment_status = 'Active'"
+                                            );
+                                            $statement->bind_param('ii', $editingAccountId, $targetStaffId);
+                                            $statement->execute();
+                                            $linked = $statement->affected_rows;
+                                            $statement->close();
+                                            if ($linked !== 1) {
+                                                throw new mysqli_sql_exception('The existing staff profile could not be linked.');
+                                            }
+                                            $staffProfileAction = 'linked';
+                                        }
+                                    } else {
+                                        if ($staffPosition === '' || auth_string_length($staffPosition) > 100) {
+                                            $pageError = 'Enter a staff position of no more than 100 characters to create the required profile.';
+                                        } else {
+                                            $employmentStatus = 'Active';
+                                            $statement = $conn->prepare(
+                                                'INSERT INTO staff
+                                                    (user_id, first_name, last_name, position, contact_number,
+                                                     email, employment_status)
+                                                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+                                            );
+                                            $statement->bind_param(
+                                                'issssss',
+                                                $editingAccountId,
+                                                $accountFormValues['first_name'],
+                                                $accountFormValues['last_name'],
+                                                $staffPosition,
+                                                $phone,
+                                                $email,
+                                                $employmentStatus
+                                            );
+                                            $statement->execute();
+                                            $targetStaffId = (int) $statement->insert_id;
+                                            $statement->close();
+                                            $staffProfileAction = 'created';
+                                        }
+                                    }
+                                }
+                            }
+
+                            if ($pageError === '') {
+                                $updateSql = $roleChanged
+                                    ? 'UPDATE users
+                                   SET first_name = ?, last_name = ?, email = ?, username = ?, phone = ?,
+                                       role = ?, auth_version = auth_version + 1
+                                   WHERE user_id = ?'
+                                    : 'UPDATE users
+                                   SET first_name = ?, last_name = ?, email = ?, username = ?, phone = ?, role = ?
+                                   WHERE user_id = ?';
+                                $statement = $conn->prepare($updateSql);
+                                $statement->bind_param(
+                                    'ssssssi',
+                                    $accountFormValues['first_name'],
+                                    $accountFormValues['last_name'],
+                                    $email,
+                                    $accountFormValues['username'],
+                                    $phone,
+                                    $accountFormValues['role'],
+                                    $editingAccountId
+                                );
+                                $statement->execute();
+                                $statement->close();
+
+                                if ($accountFormValues['role'] === 'staff' && $targetStaffId > 0) {
+                                    $statement = $conn->prepare(
+                                        'UPDATE staff
+                                         SET first_name = ?, last_name = ?, email = ?, contact_number = ?
+                                         WHERE staff_id = ? AND user_id = ?'
+                                    );
+                                    $statement->bind_param(
+                                        'ssssii',
+                                        $accountFormValues['first_name'],
+                                        $accountFormValues['last_name'],
+                                        $email,
+                                        $phone,
+                                        $targetStaffId,
+                                        $editingAccountId
+                                    );
+                                    $statement->execute();
+                                    $statement->close();
+                                } elseif ($targetStaffId > 0) {
+                                    $statement = $conn->prepare(
+                                        'UPDATE staff SET user_id = NULL
+                                         WHERE staff_id = ? AND user_id = ?'
+                                    );
+                                    $statement->bind_param('ii', $targetStaffId, $editingAccountId);
+                                    $statement->execute();
+                                    $unlinked = $statement->affected_rows;
+                                    $statement->close();
+                                    if ($unlinked !== 1) {
+                                        throw new mysqli_sql_exception('The staff profile could not be safely unlinked.');
+                                    }
+                                    $staffProfileAction = 'unlinked';
+                                }
+
+                                $changedFields = [];
+                                foreach (['first_name', 'last_name', 'email', 'username'] as $field) {
+                                    if ((string) $target[$field] !== (string) $accountFormValues[$field]) {
+                                        $changedFields[] = $field;
+                                    }
+                                }
+                                if ((string) ($target['phone'] ?? '') !== (string) ($phone ?? '')) {
+                                    $changedFields[] = 'phone';
+                                }
+                                if ($roleChanged) {
+                                    $changedFields[] = 'role';
+                                }
+                                if ($staffProfileAction !== null) {
+                                    $changedFields[] = 'staff_profile';
+                                }
+                                if ($changedFields !== []) {
+                                    $targetName = trim((string) $accountFormValues['first_name'] . ' ' . (string) $accountFormValues['last_name']);
+                                    $actionType = $roleChanged ? 'account.role_changed' : 'account.updated';
+                                    $description = $roleChanged
+                                        ? 'Changed the role for account #' . $editingAccountId . ' from ' . $target['role'] . ' to ' . $accountFormValues['role'] . '.'
+                                        : 'Updated account details for ' . $targetName . '.';
+                                    $activityDetails = [
+                                        'account_id' => (int) $editingAccountId,
+                                        'account_name' => $targetName,
+                                        'changed_fields' => $changedFields,
+                                    ];
+                                    if ($roleChanged) {
+                                        $activityDetails['from_role'] = (string) $target['role'];
+                                        $activityDetails['to_role'] = (string) $accountFormValues['role'];
+                                    }
+                                    if ($staffProfileAction !== null) {
+                                        $activityDetails['staff_profile_id'] = $targetStaffId;
+                                        $activityDetails['staff_profile_action'] = $staffProfileAction;
+                                    }
+                                    activity_log_current_user($conn, $actionType, $description, $activityDetails);
+                                }
+                            }
+                        }
+
+                        if ($pageError !== '') {
+                            $conn->rollback();
+                            $transactionStarted = false;
+                        } else {
+                            $conn->commit();
+                            $transactionStarted = false;
+                            $redirectWithNotice('The account was updated.');
+                        }
+                    } catch (mysqli_sql_exception $exception) {
+                        if ($transactionStarted) {
+                            $conn->rollback();
+                            $transactionStarted = false;
+                        }
+                        throw $exception;
                     }
-                    throw $exception;
                 }
             } catch (mysqli_sql_exception $exception) {
                 if ($transactionStarted) {
                     $conn->rollback();
                 }
                 if ((int) $exception->getCode() === 1062) {
-                    $pageError = 'An account already uses that email address or username.';
+                    $pageError = $action === 'update'
+                        ? 'An account or staff profile already uses this email or has a conflicting link.'
+                        : 'An account already uses that email address or username.';
                 } else {
                     error_log('Pawsome admin account save failed: ' . $exception->getMessage());
                     $pageError = 'We could not save this account right now. Please try again.';
@@ -401,8 +606,10 @@ $searchTerm = trim($searchTerm);
 
 $summary = null;
 $accounts = [];
+$staffProfiles = [];
 $summaryLoadError = false;
 $accountsLoadError = false;
+$staffProfilesLoadError = false;
 $activeAdminCount = 0;
 try {
     $statement = $conn->prepare(
@@ -455,12 +662,28 @@ try {
     $accountsLoadError = true;
 }
 
+try {
+    $statement = $conn->prepare(
+        "SELECT staff_id, first_name, last_name, email, contact_number
+         FROM staff
+         WHERE employment_status = 'Active' AND user_id IS NULL
+         ORDER BY last_name, first_name, staff_id"
+    );
+    $statement->execute();
+    $staffProfiles = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+    $statement->close();
+} catch (mysqli_sql_exception $exception) {
+    error_log('Pawsome admin available staff profiles query failed: ' . $exception->getMessage());
+    $staffProfilesLoadError = true;
+}
+
 $accountFormQueryId = $editingAccountId;
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     $requestedEditId = $_GET['edit'] ?? '';
     if (is_string($requestedEditId) && $requestedEditId !== '') {
         $accountFormQueryId = filter_var($requestedEditId, FILTER_VALIDATE_INT) ?: 0;
         if ($accountFormQueryId > 0) {
+            $editingAccountId = $accountFormQueryId;
             $formMode = 'update';
             $openAccountDialog = true;
         } else {
@@ -473,9 +696,11 @@ $editingAccount = null;
 if ($accountFormQueryId > 0) {
     try {
         $statement = $conn->prepare(
-            'SELECT user_id, first_name, last_name, email, username, phone, role, account_status
-             FROM users
-             WHERE user_id = ?
+            'SELECT u.user_id, u.first_name, u.last_name, u.email, u.username, u.phone,
+                    u.role, u.account_status, s.staff_id
+             FROM users AS u
+             LEFT JOIN staff AS s ON s.user_id = u.user_id
+             WHERE u.user_id = ?
              LIMIT 1'
         );
         $statement->bind_param('i', $accountFormQueryId);
@@ -540,7 +765,7 @@ if ($resetAccountId > 0) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Manage Pawsome administrator and customer accounts.">
+    <meta name="description" content="Manage Pawsome administrator, customer, and staff accounts.">
     <meta name="theme-color" content="#fbf8ff">
     <title>User Accounts | Pawsome Admin</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -572,7 +797,7 @@ if ($resetAccountId > 0) {
                     <div>
                         <span class="eyebrow">Admin area</span>
                         <h1>User <span>Accounts</span></h1>
-                        <p>Manage administrator and customer access. Staff profiles do not have login accounts.</p>
+                        <p>Manage administrator, customer, and staff access. Staff accounts must be linked to an active staff profile.</p>
                     </div>
                     <button class="button button-primary admin-account-add" id="add-account-button" type="button">+ Add Account</button>
                 </section>
@@ -740,15 +965,15 @@ if ($resetAccountId > 0) {
             <div class="admin-account-form-grid">
                 <label>
                     <span>First name</span>
-                    <input type="text" name="first_name" maxlength="100" autocomplete="given-name" value="<?= auth_escape($accountFormValues['first_name']) ?>" required>
+                    <input id="account-first-name" type="text" name="first_name" maxlength="100" autocomplete="given-name" value="<?= auth_escape($accountFormValues['first_name']) ?>"<?= $formMode === 'update' && $editingAccount && $editingAccount['role'] === 'staff' ? ' readonly' : '' ?> required>
                 </label>
                 <label>
                     <span>Last name</span>
-                    <input type="text" name="last_name" maxlength="100" autocomplete="family-name" value="<?= auth_escape($accountFormValues['last_name']) ?>" required>
+                    <input id="account-last-name" type="text" name="last_name" maxlength="100" autocomplete="family-name" value="<?= auth_escape($accountFormValues['last_name']) ?>"<?= $formMode === 'update' && $editingAccount && $editingAccount['role'] === 'staff' ? ' readonly' : '' ?> required>
                 </label>
                 <label>
                     <span>Email</span>
-                    <input type="email" name="email" maxlength="150" autocomplete="email" value="<?= auth_escape($accountFormValues['email']) ?>" required>
+                    <input id="account-email" type="email" name="email" maxlength="150" autocomplete="email" value="<?= auth_escape($accountFormValues['email']) ?>"<?= $formMode === 'update' && $editingAccount && $editingAccount['role'] === 'staff' ? ' readonly' : '' ?> required>
                 </label>
                 <label>
                     <span>Username</span>
@@ -756,7 +981,7 @@ if ($resetAccountId > 0) {
                 </label>
                 <label>
                     <span>Phone <small>(optional)</small></span>
-                    <input type="tel" name="phone" maxlength="20" autocomplete="tel" value="<?= auth_escape($accountFormValues['phone']) ?>">
+                    <input id="account-phone" type="tel" name="phone" maxlength="20" autocomplete="tel" value="<?= auth_escape($accountFormValues['phone']) ?>"<?= $formMode === 'update' && $editingAccount && $editingAccount['role'] === 'staff' ? ' readonly' : '' ?>>
                 </label>
                 <label>
                     <span>Role</span>
@@ -765,13 +990,40 @@ if ($resetAccountId > 0) {
                         <input type="text" value="Admin" aria-label="Role" readonly>
                         <small class="admin-account-field-note">You cannot change your own administrator role.</small>
                     <?php else: ?>
-                        <select name="role" required>
-                            <?php foreach ($allowedRoles as $role): ?>
-                                <option value="<?= auth_escape($role) ?>"<?= $accountFormValues['role'] === $role ? ' selected' : '' ?>><?= auth_escape(ucfirst($role)) ?></option>
+                        <select id="account-role" name="role" required>
+                            <?php foreach ($formMode === 'create' ? $allowedRoles : $editableRoles as $role): ?>
+                                <?php $roleUnavailable = $formMode === 'create' && $role === 'staff' && ($staffProfilesLoadError || !$staffProfiles); ?>
+                                <option value="<?= auth_escape($role) ?>"<?= $accountFormValues['role'] === $role ? ' selected' : '' ?><?= $roleUnavailable ? ' disabled' : '' ?>><?= auth_escape(ucfirst($role)) ?></option>
                             <?php endforeach; ?>
                         </select>
                     <?php endif; ?>
                 </label>
+                <?php if ($formMode === 'create'): ?>
+                    <label class="admin-account-staff-profile-field" data-staff-profile-field hidden>
+                        <span>Staff profile</span>
+                        <select id="staff-profile-id" name="staff_id">
+                            <option value="">Choose an active staff profile</option>
+                            <?php foreach ($staffProfiles as $staffProfile): ?>
+                                <?php $staffProfileName = trim((string) $staffProfile['first_name'] . ' ' . (string) $staffProfile['last_name']); ?>
+                                <option
+                                    value="<?= (int) $staffProfile['staff_id'] ?>"
+                                    data-first-name="<?= auth_escape((string) $staffProfile['first_name']) ?>"
+                                    data-last-name="<?= auth_escape((string) $staffProfile['last_name']) ?>"
+                                    data-email="<?= auth_escape((string) $staffProfile['email']) ?>"
+                                    data-phone="<?= auth_escape((string) ($staffProfile['contact_number'] ?? '')) ?>"
+                                    <?= $staffProfileId === (int) $staffProfile['staff_id'] ? ' selected' : '' ?>
+                                ><?= auth_escape($staffProfileName) ?> · <?= auth_escape((string) $staffProfile['email']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <small class="admin-account-field-note"><?= $staffProfilesLoadError ? 'Staff profiles could not be loaded.' : 'The account details will match this staff profile.' ?></small>
+                    </label>
+                <?php elseif ($formMode === 'update'): ?>
+                    <label class="admin-account-staff-position-field" data-staff-position-field hidden>
+                        <span>Staff position</span>
+                        <input type="text" name="staff_position" maxlength="100" value="<?= auth_escape($staffPosition) ?>">
+                        <small class="admin-account-field-note">Used only when a new staff profile must be created. A matching unlinked profile will be reused.</small>
+                    </label>
+                <?php endif; ?>
                 <?php if ($formMode === 'create'): ?>
                     <label>
                         <span>Initial password</span>
@@ -1028,6 +1280,75 @@ if ($resetAccountId > 0) {
         <?php if ($openResetDialog): ?>
         resetDialog.showModal();
         <?php endif; ?>
+    })();
+    </script>
+    <script>
+    (() => {
+        const role = document.getElementById('account-role');
+        const profileField = document.querySelector('[data-staff-profile-field]');
+        const profileSelect = document.getElementById('staff-profile-id');
+        if (!role || !profileField || !profileSelect) return;
+
+        const inputs = {
+            first_name: document.getElementById('account-first-name'),
+            last_name: document.getElementById('account-last-name'),
+            email: document.getElementById('account-email'),
+            phone: document.getElementById('account-phone'),
+        };
+        let standardValues = Object.fromEntries(
+            Object.entries(inputs).map(([key, input]) => [key, input.value])
+        );
+        let wasStaffRole = role.value === 'staff';
+
+        function updateStaffFields() {
+            const isStaff = role.value === 'staff';
+            profileField.hidden = !isStaff;
+            profileSelect.required = isStaff;
+            Object.values(inputs).forEach((input) => {
+                input.readOnly = isStaff;
+            });
+
+            if (!isStaff) {
+                if (wasStaffRole) {
+                    Object.entries(inputs).forEach(([key, input]) => {
+                        input.value = standardValues[key];
+                    });
+                }
+                wasStaffRole = false;
+                return;
+            }
+
+            if (!wasStaffRole) {
+                standardValues = Object.fromEntries(
+                    Object.entries(inputs).map(([key, input]) => [key, input.value])
+                );
+                wasStaffRole = true;
+            }
+            const selectedProfile = profileSelect.selectedOptions[0];
+            if (selectedProfile && selectedProfile.value !== '') {
+                inputs.first_name.value = selectedProfile.dataset.firstName || '';
+                inputs.last_name.value = selectedProfile.dataset.lastName || '';
+                inputs.email.value = selectedProfile.dataset.email || '';
+                inputs.phone.value = selectedProfile.dataset.phone || '';
+            }
+        }
+
+        role.addEventListener('change', updateStaffFields);
+        profileSelect.addEventListener('change', updateStaffFields);
+        updateStaffFields();
+    })();
+    </script>
+    <script>
+    (() => {
+        const role = document.getElementById('account-role');
+        const positionField = document.querySelector('[data-staff-position-field]');
+        if (!role || !positionField) return;
+
+        const updatePositionField = () => {
+            positionField.hidden = role.value !== 'staff';
+        };
+        role.addEventListener('change', updatePositionField);
+        updatePositionField();
     })();
     </script>
 </body>

@@ -48,6 +48,122 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit('Your session expired. Please reload the page and try again.');
     }
 
+    if (isset($_POST['save_staff_assignment'])) {
+        if (!is_string($_POST['save_staff_assignment']) || $_POST['save_staff_assignment'] !== '1') {
+            http_response_code(400);
+            exit('A valid staff assignment is required.');
+        }
+        $rawStaffId = $_POST['assigned_staff_id'] ?? null;
+        if (!is_string($rawStaffId)) {
+            http_response_code(400);
+            exit('Choose a valid staff member.');
+        }
+        $requestedStaffId = $rawStaffId === ''
+            ? null
+            : filter_var($rawStaffId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($requestedStaffId === false) {
+            http_response_code(400);
+            exit('Choose a valid staff member.');
+        }
+        if ($requestedStaffId !== null) {
+            $requestedStaffId = (int) $requestedStaffId;
+        }
+
+        $transactionStarted = false;
+        try {
+            $conn->begin_transaction();
+            $transactionStarted = true;
+            $beforeStatement = $conn->prepare(
+                'SELECT assigned_staff_id
+                 FROM appointments
+                 WHERE appointment_id = ?
+                 FOR UPDATE'
+            );
+            $beforeStatement->bind_param('i', $appointmentId);
+            $beforeStatement->execute();
+            $assignmentBefore = $beforeStatement->get_result()->fetch_assoc();
+            $beforeStatement->close();
+            if (!$assignmentBefore) {
+                $conn->rollback();
+                $transactionStarted = false;
+                http_response_code(404);
+                exit('Appointment not found.');
+            }
+
+            $previousStaffId = $assignmentBefore['assigned_staff_id'] === null
+                ? null
+                : (int) $assignmentBefore['assigned_staff_id'];
+            $assignmentError = null;
+            if ($requestedStaffId !== null) {
+                $staffStatement = $conn->prepare(
+                    'SELECT s.employment_status, u.role, u.account_status
+                     FROM staff AS s
+                     LEFT JOIN users AS u ON u.user_id = s.user_id
+                     WHERE s.staff_id = ?
+                     FOR UPDATE'
+                );
+                $staffStatement->bind_param('i', $requestedStaffId);
+                $staffStatement->execute();
+                $targetStaff = $staffStatement->get_result()->fetch_assoc();
+                $staffStatement->close();
+
+                if (!$targetStaff) {
+                    $assignmentError = 'Choose an existing staff member.';
+                } elseif (
+                    (
+                        $targetStaff['employment_status'] !== 'Active'
+                        || $targetStaff['role'] !== 'staff'
+                        || $targetStaff['account_status'] !== 'Active'
+                    )
+                    && $previousStaffId !== $requestedStaffId
+                ) {
+                    $assignmentError = 'Only active staff with an active Staff Portal account can receive appointments.';
+                }
+            }
+
+            if ($assignmentError !== null) {
+                $conn->rollback();
+                $transactionStarted = false;
+                auth_set_flash('appointments_error', $assignmentError);
+            } else {
+                if ($previousStaffId !== $requestedStaffId) {
+                    $updateStatement = $conn->prepare(
+                        'UPDATE appointments
+                         SET assigned_staff_id = ?
+                         WHERE appointment_id = ?'
+                    );
+                    $updateStatement->bind_param('ii', $requestedStaffId, $appointmentId);
+                    $updateStatement->execute();
+                    $updateStatement->close();
+                    $description = $requestedStaffId === null
+                        ? 'Appointment #' . $appointmentId . ' was unassigned from staff.'
+                        : 'Appointment #' . $appointmentId . ' was assigned to staff #' . $requestedStaffId . '.';
+                    activity_log_current_user(
+                        $conn,
+                        'appointment.staff_assigned',
+                        $description,
+                        [
+                            'appointment_id' => (int) $appointmentId,
+                            'previous_staff_id' => $previousStaffId,
+                            'assigned_staff_id' => $requestedStaffId,
+                        ]
+                    );
+                }
+                $conn->commit();
+                $transactionStarted = false;
+                auth_set_flash('appointments_success', 'Appointment staff assignment saved.');
+            }
+        } catch (mysqli_sql_exception $exception) {
+            if ($transactionStarted) {
+                $conn->rollback();
+            }
+            error_log('Pawsome appointment staff assignment failed: ' . $exception->getMessage());
+            auth_set_flash('appointments_error', 'We could not save the staff assignment right now. Please try again.');
+        }
+        header('Location: ' . $detailsUrl, true, 303);
+        exit;
+    }
+
     if (!isset($_POST['save_appointment_details']) || $_POST['save_appointment_details'] !== '1') {
         http_response_code(400);
         exit('A valid appointment update is required.');
@@ -163,6 +279,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 try {
     $statement = $conn->prepare(
         'SELECT a.appointment_id, a.appointment_date, a.appointment_time,
+                a.assigned_staff_id,
                 a.pickup_date, a.pickup_time, a.status,
                 a.notes AS customer_notes, a.admin_notes,
                 EXISTS (
@@ -174,6 +291,11 @@ try {
                 p.pet_id, p.pet_name, p.species, p.breed, p.gender, p.age, p.birthday,
                 p.notes AS pet_notes, p.photo_path, p.vaccination_proof_path,
                 p.color_markings, p.weight_kg, p.breed_size,
+                p.assigned_staff_id AS permanent_staff_id,
+                assigned_staff.first_name AS assigned_staff_first_name,
+                assigned_staff.last_name AS assigned_staff_last_name,
+                permanent_staff.first_name AS permanent_staff_first_name,
+                permanent_staff.last_name AS permanent_staff_last_name,
                 CASE
                     WHEN s.category IN (\'Basic Groom\', \'Premium Groom\')
                     THEN CONCAT_WS(\' - \', s.category, s.service_name)
@@ -185,6 +307,8 @@ try {
          INNER JOIN users AS u ON u.user_id = a.user_id
          INNER JOIN pets AS p ON p.pet_id = a.pet_id AND p.user_id = a.user_id
          INNER JOIN services AS s ON s.service_id = a.service_id
+         LEFT JOIN staff AS assigned_staff ON assigned_staff.staff_id = a.assigned_staff_id
+         LEFT JOIN staff AS permanent_staff ON permanent_staff.staff_id = p.assigned_staff_id
          WHERE a.appointment_id = ?
          LIMIT 1'
     );
@@ -201,6 +325,49 @@ try {
 if (!$appointment) {
     http_response_code(404);
     exit('Appointment not found.');
+}
+
+$currentAppointmentStaffId = $appointment['assigned_staff_id'] === null
+    ? null
+    : (int) $appointment['assigned_staff_id'];
+$permanentStaffName = trim(
+    (string) ($appointment['permanent_staff_first_name'] ?? '')
+    . ' '
+    . (string) ($appointment['permanent_staff_last_name'] ?? '')
+);
+$availableStaffMembers = [];
+try {
+    $statement = $conn->prepare(
+        "SELECT s.staff_id, s.first_name, s.last_name, s.employment_status,
+                u.role, u.account_status
+         FROM staff AS s
+         LEFT JOIN users AS u ON u.user_id = s.user_id
+         WHERE (
+             s.employment_status = 'Active'
+             AND u.role = 'staff'
+             AND u.account_status = 'Active'
+         ) OR s.staff_id = ?
+         ORDER BY (s.employment_status = 'Active') DESC, s.last_name, s.first_name, s.staff_id"
+    );
+    $staffIdForOptions = $currentAppointmentStaffId ?? 0;
+    $statement->bind_param('i', $staffIdForOptions);
+    $statement->execute();
+    $availableStaffMembers = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+    $statement->close();
+} catch (mysqli_sql_exception $exception) {
+    error_log('Pawsome admin appointment staff list failed: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('We could not load eligible staff members right now.');
+}
+$eligibleStaffMembers = [];
+foreach ($availableStaffMembers as $staffMember) {
+    if (
+        $staffMember['employment_status'] === 'Active'
+        && $staffMember['role'] === 'staff'
+        && $staffMember['account_status'] === 'Active'
+    ) {
+        $eligibleStaffMembers[] = $staffMember;
+    }
 }
 
 $successMessage = auth_take_flash('appointments_success');
@@ -383,6 +550,50 @@ $csrfToken = auth_csrf_token();
                             <div><dt>Time</dt><dd><?= auth_escape($appointmentDateTime->format('g:i A')) ?></dd></div>
                             <div><dt>Status</dt><dd><?= auth_escape($statusLabel) ?></dd></div>
                         </dl>
+                    </section>
+
+                    <section class="admin-panel admin-appointment-detail-card" aria-labelledby="appointment-staff-title">
+                        <div class="admin-panel-heading">
+                            <div>
+                                <span class="eyebrow">Appointment-specific assignment</span>
+                                <h2 id="appointment-staff-title">Assigned Staff</h2>
+                            </div>
+                        </div>
+                        <form class="admin-appointment-assignment-form" method="post" action="<?= auth_escape($detailsUrl) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= auth_escape($csrfToken) ?>">
+                            <input type="hidden" name="save_staff_assignment" value="1">
+                            <label for="appointment-assigned-staff">Primary groomer</label>
+                            <select id="appointment-assigned-staff" name="assigned_staff_id">
+                                <option value=""<?= $currentAppointmentStaffId === null ? ' selected' : '' ?>>Unassigned</option>
+                                <?php foreach ($availableStaffMembers as $staffMember): ?>
+                                    <?php
+                                    $optionStaffId = (int) $staffMember['staff_id'];
+                                    $staffCanReceiveAppointments = $staffMember['employment_status'] === 'Active'
+                                        && $staffMember['role'] === 'staff'
+                                        && $staffMember['account_status'] === 'Active';
+                                    $staffOptionName = trim((string) $staffMember['first_name'] . ' ' . (string) $staffMember['last_name']);
+                                    if (!$staffCanReceiveAppointments) {
+                                        $staffOptionName .= ' (existing assignment; unavailable for new assignments)';
+                                    }
+                                    ?>
+                                    <option value="<?= $optionStaffId ?>"<?= $currentAppointmentStaffId === $optionStaffId ? ' selected' : '' ?>>
+                                        <?= auth_escape($staffOptionName) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <p class="admin-appointment-assignment-hint">
+                                <?php if ($permanentStaffName !== ''): ?>
+                                    Permanent pet groomer: <strong><?= auth_escape($permanentStaffName) ?></strong>.
+                                <?php else: ?>
+                                    This pet has no permanent default groomer.
+                                <?php endif; ?>
+                                This appointment assignment is separate and will not change the pet’s permanent assignment.
+                            </p>
+                            <?php if ($eligibleStaffMembers === []): ?>
+                                <p class="admin-appointment-assignment-hint">No active staff members with an active Staff Portal account are available to assign.</p>
+                            <?php endif; ?>
+                            <button class="button button-primary button-small" type="submit">Save Staff Assignment</button>
+                        </form>
                     </section>
 
                     <section class="admin-panel admin-appointment-detail-card" aria-labelledby="pickup-notes-title">

@@ -121,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $transactionStarted = true;
 
                 $petStatement = $conn->prepare(
-                    'SELECT pet_id, species, breed_size
+                    'SELECT pet_id, species, breed_size, assigned_staff_id
                      FROM pets
                      WHERE pet_id = ? AND user_id = ?
                      FOR UPDATE'
@@ -134,6 +134,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $petSpecies = (string) ($petExists['species'] ?? '');
                 $petSize = (string) ($petExists['breed_size'] ?? '');
+                $defaultStaffId = null;
+                if ($petExists && $petExists['assigned_staff_id'] !== null) {
+                    $candidateStaffId = (int) $petExists['assigned_staff_id'];
+                    $defaultStaffStatement = $conn->prepare(
+                        "SELECT s.staff_id
+                         FROM staff AS s
+                         INNER JOIN users AS u ON u.user_id = s.user_id
+                         WHERE s.staff_id = ?
+                           AND s.employment_status = 'Active'
+                           AND u.role = 'staff'
+                           AND u.account_status = 'Active'
+                         FOR UPDATE"
+                    );
+                    $defaultStaffStatement->bind_param('i', $candidateStaffId);
+                    $defaultStaffStatement->execute();
+                    $eligibleDefaultStaff = $defaultStaffStatement->get_result()->fetch_assoc();
+                    $defaultStaffStatement->close();
+                    if ($eligibleDefaultStaff) {
+                        $defaultStaffId = (int) $eligibleDefaultStaff['staff_id'];
+                    }
+                }
                 $currentService = null;
                 if (
                     $petExists
@@ -191,17 +212,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     } else {
                         $insert = $conn->prepare(
                             "INSERT INTO appointments
-                                (user_id, pet_id, service_id, service_price_at_booking,
+                                (user_id, pet_id, service_id, assigned_staff_id, service_price_at_booking,
                                  service_price_snapshot_saved, appointment_date, appointment_time, status, notes)
-                             VALUES (?, ?, ?, ?, 1, ?, ?, 'Pending', ?)"
+                             VALUES (?, ?, ?, ?, ?, 1, ?, ?, 'Pending', ?)"
                         );
                         $servicePriceAtBooking = $currentService['price'];
                         $appointmentTime = $bookingTime;
                         $insert->bind_param(
-                            'iiissss',
+                            'iiiissss',
                             $customerId,
                             $petId,
                             $serviceId,
+                            $defaultStaffId,
                             $servicePriceAtBooking,
                             $bookingDate,
                             $appointmentTime,
@@ -221,6 +243,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 'appointment_date' => $bookingDate,
                                 'appointment_time' => $appointmentTime,
                                 'status' => 'Pending',
+                                'assigned_staff_id' => $defaultStaffId,
                             ]
                         );
                         admin_notification_broadcast(
