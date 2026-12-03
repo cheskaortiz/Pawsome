@@ -990,10 +990,54 @@
     box-shadow: 0 0 0 3px rgba(121, 173, 208, .16);
 }
 
-.booking-time-slot.is-selected {
+.booking-time-option input:checked + .booking-time-slot {
+    position: relative;
     border-color: var(--blue-deep);
     color: #fff;
     background: var(--blue-deep);
+}
+
+.booking-time-option input:checked + .booking-time-slot::after {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: #356e8e;
+    background: #e4f3fb;
+    content: "Selected";
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.booking-time-option input:checked + .booking-time-slot small {
+    color: #e8f3fa;
+}
+
+.booking-time-slot.is-selected {
+    position: relative;
+    border-color: var(--blue-deep);
+    color: #fff;
+    background: var(--blue-deep);
+}
+
+.booking-time-slot.is-selected::after {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    color: #356e8e;
+    background: #e4f3fb;
+    content: "Selected";
+    font-size: 9px;
+    font-weight: 800;
 }
 
 .booking-time-slot.is-selected small {

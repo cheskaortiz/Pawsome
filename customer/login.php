@@ -142,12 +142,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="hidden" name="csrf_token" value="<?= auth_escape(auth_csrf_token()) ?>">
                 <div class="auth-field">
                     <label for="identity">Username or email</label>
-                    <input id="identity" name="identity" type="text" autocomplete="username" maxlength="150" value="<?= auth_escape($identity) ?>" required>
+                    <input id="identity" name="identity" type="text" placeholder="Enter your username or email" autocomplete="username" maxlength="150" value="<?= auth_escape($identity) ?>" required>
                 </div>
                 <div class="auth-field">
                     <label for="password">Password</label>
                     <div class="password-control">
-                        <input id="password" name="password" type="password" autocomplete="current-password" required>
+                        <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
                         <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="password">Show</button>
                     </div>
                 </div>

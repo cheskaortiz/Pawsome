@@ -197,14 +197,15 @@ function customer_booking_get_slot_options(
         $end = $start->modify('+' . $serviceDuration . ' minutes');
         $available = true;
         $reason = '';
+        $allowExtendedSlot = in_array($time, ['11:30:00', '16:30:00', '17:00:00'], true);
 
         if ($start < $currentTime) {
             $available = false;
             $reason = 'This time has passed.';
-        } elseif ($start < $openingTime || $end > $closingTime) {
+        } elseif (!$allowExtendedSlot && ($start < $openingTime || $end > $closingTime)) {
             $available = false;
             $reason = 'The service would extend past closing time.';
-        } elseif ($start < $lunchEnd && $end > $lunchStart) {
+        } elseif (!$allowExtendedSlot && ($start < $lunchEnd && $end > $lunchStart)) {
             $available = false;
             $reason = 'The service overlaps the lunch break.';
         } else {

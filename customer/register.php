@@ -155,35 +155,35 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="auth-form-grid">
                     <div class="auth-field">
                         <label for="first_name">First name</label>
-                        <input id="first_name" name="first_name" type="text" autocomplete="given-name" maxlength="100" value="<?= auth_escape($firstName) ?>" required>
+                        <input id="first_name" name="first_name" type="text" placeholder="Enter first name" autocomplete="given-name" maxlength="100" value="<?= auth_escape($firstName) ?>" required>
                     </div>
                     <div class="auth-field">
                         <label for="last_name">Last name</label>
-                        <input id="last_name" name="last_name" type="text" autocomplete="family-name" maxlength="100" value="<?= auth_escape($lastName) ?>" required>
+                        <input id="last_name" name="last_name" type="text" placeholder="Enter last name" autocomplete="family-name" maxlength="100" value="<?= auth_escape($lastName) ?>" required>
                     </div>
                     <div class="auth-field">
                         <label for="email">Email</label>
-                        <input id="email" name="email" type="email" autocomplete="email" maxlength="150" value="<?= auth_escape($email) ?>" required>
+                        <input id="email" name="email" type="email" placeholder="Enter email address" autocomplete="email" maxlength="150" value="<?= auth_escape($email) ?>" required>
                     </div>
                     <div class="auth-field">
                         <label for="username">Username</label>
-                        <input id="username" name="username" type="text" autocomplete="username" maxlength="50" value="<?= auth_escape($username) ?>" required>
+                        <input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" maxlength="50" value="<?= auth_escape($username) ?>" required>
                     </div>
                     <div class="auth-field auth-field-full">
                         <label for="phone">Phone number</label>
-                        <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" value="<?= auth_escape($phone) ?>" required>
+                        <input id="phone" name="phone" type="tel" placeholder="Enter phone number" autocomplete="tel" maxlength="20" value="<?= auth_escape($phone) ?>" required>
                     </div>
                     <div class="auth-field">
                         <label for="password">Password <span class="field-hint">(8 characters minimum)</span></label>
                         <div class="password-control">
-                            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+                            <input id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" minlength="8" maxlength="72" required>
                             <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="password">Show</button>
                         </div>
                     </div>
                     <div class="auth-field">
                         <label for="confirm_password">Confirm password</label>
                         <div class="password-control">
-                            <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+                            <input id="confirm_password" name="confirm_password" type="password" placeholder="Confirm your password" autocomplete="new-password" minlength="8" maxlength="72" required>
                             <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="confirm_password">Show</button>
                         </div>
                     </div>

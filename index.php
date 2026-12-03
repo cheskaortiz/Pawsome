@@ -225,45 +225,6 @@ $serviceSearchQuery = trim($serviceSearchQuery);
         <?php require __DIR__ . '/includes/booking.php'; ?>
         <?php require __DIR__ . '/includes/prices.php'; ?>
 
-        <section class="benefits section-padding">
-            <div class="container">
-                <div class="section-heading">
-                    <span class="eyebrow">Made for you and your best friend</span>
-                    <h2>One happy place for <span>pet care</span></h2>
-                </div>
-                <div class="benefit-grid">
-                    <article class="benefit-item">
-                        <div class="benefit-icon" aria-hidden="true">
-                            <svg viewBox="0 0 48 48"><rect x="10" y="13" width="28" height="27" rx="5"/><path d="M16 9v8m16-8v8M10 21h28m-21 7 4 4 8-8"/></svg>
-                        </div>
-                        <h3>Convenient booking</h3>
-                        <p>Request a grooming appointment without the back-and-forth.</p>
-                    </article>
-                    <article class="benefit-item">
-                        <div class="benefit-icon" aria-hidden="true">
-                            <svg viewBox="0 0 48 48"><path d="M15 9h18a3 3 0 0 1 3 3v27H12V12a3 3 0 0 1 3-3Z"/><path d="M18 9V7h12v2m-11 9h10m-10 6h12m-12 6h8"/></svg>
-                        </div>
-                        <h3>Organized pet records</h3>
-                        <p>Keep the important details of your pet's grooming care together.</p>
-                    </article>
-                    <article class="benefit-item">
-                        <div class="benefit-icon" aria-hidden="true">
-                            <svg viewBox="0 0 48 48"><circle cx="24" cy="25" r="15"/><path d="M24 16v10l7 4M18 7h12"/></svg>
-                        </div>
-                        <h3>Easy appointment tracking</h3>
-                        <p>Check in on your appointment details and keep plans clear.</p>
-                    </article>
-                    <article class="benefit-item">
-                        <div class="benefit-icon" aria-hidden="true">
-                            <svg viewBox="0 0 48 48"><path d="M24 39s-15-9.4-15-21.6A8.3 8.3 0 0 1 24 11a8.3 8.3 0 0 1 15 6.4C39 29.6 24 39 24 39Z"/><path d="M15 24h5l2-4 4 9 2-5h5"/></svg>
-                        </div>
-                        <h3>Pet-focused care</h3>
-                        <p>Thoughtful grooming that puts your pet's comfort first.</p>
-                    </article>
-                </div>
-            </div>
-        </section>
-
         <section class="contact-section" id="contact">
             <div class="container">
                 <div class="contact-heading">

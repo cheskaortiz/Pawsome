@@ -304,4 +304,26 @@ require __DIR__ . '/../includes/customer_header.php';
 <div class="booking-step-actions">
     <a class="button pet-cancel-button" href="booking.php?step=2">← Change pet or service</a>
 </div>
+<script>
+    document.querySelectorAll('.booking-time-option input[name="booking_time"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+            document.querySelectorAll('.booking-time-slot.is-selected').forEach((slot) => {
+                slot.classList.remove('is-selected');
+                const label = slot.querySelector('small');
+                if (label) {
+                    label.textContent = 'Available';
+                }
+            });
+
+            const selectedSlot = radio.closest('.booking-time-option')?.querySelector('.booking-time-slot');
+            if (selectedSlot) {
+                selectedSlot.classList.add('is-selected');
+                const label = selectedSlot.querySelector('small');
+                if (label) {
+                    label.textContent = 'Selected';
+                }
+            }
+        });
+    });
+</script>
 <?php require __DIR__ . '/../includes/customer_footer.php'; ?>

@@ -1246,7 +1246,7 @@ h3 {
 
 .contact-section {
     padding-block: 58px 72px;
-    background: var(--color-page-cream);
+    background: var(--color-white);
 }
 
 .contact-heading {
@@ -1361,7 +1361,7 @@ h3 {
 
 .cta-section {
     padding-block: 0 58px;
-    background: var(--color-page-cream);
+    background: var(--color-white);
 }
 
 .cta-card {
@@ -1371,6 +1371,7 @@ h3 {
     place-items: center;
     overflow: hidden;
     padding: 42px 24px;
+    background: var(--color-white);
 }
 
 .cta-copy {
